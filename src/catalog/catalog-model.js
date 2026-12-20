@@ -3,6 +3,7 @@ import { createCrvModel } from './crv-model.js'
 import { addFactoryWheels, INCH, wheelLayout } from './factory-wheels.js'
 import { shell, block, mountBetween } from './mesh-primitives.js'
 import { addGlazing } from './glazing.js'
+import { addFascia } from './fascia.js'
 
 // Profiles are original shape studies. The shell is normalized to factory
 // dimensions; only the envelope and axle separation are dimensional claims.
@@ -79,43 +80,8 @@ export function createCatalogModel(car) {
     mountBetween(shop, trim, [mirrorX, mirrorY - .066, sign * w * .287],
       [mirrorX, mirrorY - .02, sign * (w / 2 - .100)])
     block(shop, enamel, [.12, .070, .13], [mirrorX, mirrorY, sign * (w / 2 - .065)])
-    const lampY = h * (hood - .105)
-    const lampZ = sign * w * (nose - .09)
-    block(shop, light, [.024, .033, w * .16], [l * .5 - .012, lampY, lampZ])
-    if (['prius', 'camry', 'rav4new'].includes(car.preview)) {
-      // The outer return makes the thin Toyota running lights read in profile.
-      block(shop, light, [.115, .018, .027], [l * .5 - .061, lampY + .023, lampZ + sign * w * .068])
-    }
-    if (car.preview === 'crv27') {
-      // Upright rear signature, continued by the inboard lamp on the tailgate.
-      block(shop, red, [.035, .20, .038], [-l * .413, h * .666, sign * w * .355])
-      block(shop, red, [.110, .031, .030], [-l * .424, h * .608, sign * w * .343])
-    }
-    if (car.preview === 'mustang') {
-      for (const offset of [-.071, 0, .071]) {
-        block(shop, red, [.018, .072, .036], [-l / 2 + .010, h * (tail - .125), sign * w * (rear - .11) + offset])
-      }
-    } else {
-      block(shop, red, [.018, .034, w * .18], [-l / 2 + .010, h * (tail - .13), sign * w * (rear - .10)])
-    }
     block(shop, trim, [.08, .018, .017], [l * -.13, h * .551, sign * w * (side * .79)])
   }
-  const [inletWidth, inletHeight, inletY, bars] = {
-    rav4new: [.36, .135, .315, 3],
-    crv27: [.39, .145, .361, 0],
-    civic: [.32, .066, .348, 0],
-    camry: [.54, .138, .255, 5],
-    prius: [.48, .053, .23, 1],
-    mustang: [.46, .135, .346, 0],
-  }[car.preview]
-  block(shop, trim, [.022, h * inletHeight, w * inletWidth], [l * .5 - .012, h * inletY, 0])
-  for (let i = 1; i <= bars; i++) {
-    const y = h * (inletY + inletHeight * (i / (bars + 1) - .5))
-    block(shop, car.preview === 'camry' ? enamel : alloy, [.014, .013, w * inletWidth * .91], [l * .5 - .007, y, 0])
-  }
-  if (car.preview === 'prius') {
-    block(shop, trim, [.023, .052, w * .63], [-l * .5 + .016, h * .417, 0])
-    block(shop, red, [.017, .016, w * .64], [-l * .5 + .010, h * .419, 0])
-  }
+  addFascia(shop, exterior, car, { length: l, width: w, height: h, enamel, light, red })
   return shop
 }

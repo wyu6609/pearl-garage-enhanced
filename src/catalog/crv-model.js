@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { shell, block, mountBetween } from './mesh-primitives.js'
 import { addGlazing } from './glazing.js'
+import { addFascia } from './fascia.js'
 
 import { addFactoryWheels, INCH, wheelLayout } from './factory-wheels.js'
 export { INCH } from './factory-wheels.js'
@@ -39,18 +40,10 @@ export function createCrvModel(spec) {
       [l * .046, h * .714, side * w * .434])
     block(group, black, [.12, .034, w * .039], [l * .046, h * .713, side * w * .458])
     block(group, paint, [.115, .076, w * .081], [l * .044, h * .741, side * w * .458])
-    block(group, bright, [.018, .036, w * .178], [l * .5 - .01, h * .429, side * w * .258])
-    block(group, red, [.028, .071, w * .154], [-l * .487, h * .465, side * w * .255])
-    block(group, red, [.024, .185, .033], [-l * .417, h * .647, side * w * .352])
     for (const x of [-.19, .055]) {
       block(group, black, [.092, .016, .014], [l * x, h * .536, side * w * .396])
     }
   }
-  // Bumper and grille extend to the front of the factory-length envelope.
-  block(group, black, [.023, .17, w * .35], [l * .5 - .012, h * .369, 0])
-  for (const y of [-.045, 0, .045]) {
-    block(group, alloy, [.012, .011, w * .323], [l * .5 - .006, h * .369 + y, 0])
-  }
-  block(group, black, [.014, .069, w * .42], [l * .5 - .008, h * .244, 0])
+  addFascia(group, exterior, spec, { length: l, width: w, height: h, enamel: paint, light: bright, red })
   return group
 }

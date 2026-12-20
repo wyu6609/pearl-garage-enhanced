@@ -92,3 +92,23 @@ test('non-Pearl cabins have distinct side glass and separate front and rear pane
     }
   }
 })
+
+test('three-dimensional grilles and lamps are present on each factory-spec preview', () => {
+  for (const car of cars.filter(({ preview }) => preview !== 'pearl')) {
+    const fascia = createCatalogModel(car).getObjectByName('Trim-specific fascia')
+    assert.ok(fascia.getObjectByName('Main grille'), car.id)
+    for (const side of [-1, 1]) assert.ok(fascia.getObjectByName(`Headlamp signature ${side}`), car.id)
+    if (car.preview === 'mustang') assert.equal(fascia.children.filter(({ name }) => name.startsWith('Mustang rear bar')).length, 6)
+    else if (car.preview === 'prius') assert.ok(fascia.getObjectByName('Prius full-width tail signature'), car.id)
+    else for (const side of [-1, 1]) {
+      const label = car.model === 'CR-V' ? 'Vertical tail signature' : 'Tail lamp signature'
+      const lamp = fascia.getObjectByName(`${label} ${side}`)
+      assert.ok(lamp, car.id)
+      if (car.model === 'CR-V') {
+        const lens = lamp.geometry.getAttribute('position')
+        const high = Math.max(...Array.from({ length: lens.count }, (_, i) => lens.getY(i)))
+        assert.ok(high / (car.height * INCH) > .67, car.id + ' upper pillar lamp')
+      }
+    }
+  }
+})
