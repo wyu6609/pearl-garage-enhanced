@@ -5,7 +5,7 @@ import { cars } from './cars.js'
 import { INCH, createCrvModel } from './crv-model.js'
 
 test('CR-V preview fits the OEM envelope and uses the published wheelbase', () => {
-  const source = cars.find((car) => car.body === 'crv')
+  const source = cars.find((car) => car.preview === 'crv')
   const car = createCrvModel(source)
   const bounds = new Box3().setFromObject(car)
   const size = bounds.getSize(new Vector3())

@@ -3,10 +3,13 @@ import { test } from 'node:test'
 import { cars, filterCars, GROUND, sideProfile } from './cars.js'
 
 test('the directory supports multi-term search and independent body style filters', () => {
-  assert.equal(filterCars('honda crv awd', 'SUV')[0].model, 'CR-V')
+  assert.equal(filterCars('honda crv awd', { type: 'SUV' })[0].model, 'CR-V')
   assert.equal(filterCars('2024 le')[0].model, 'Prius')
-  assert.equal(filterCars('Toyota', 'Hatchback').length, 1)
-  assert.deepEqual(filterCars('Honda', 'Coupe'), [])
+  assert.equal(filterCars('Toyota', { type: 'Hatchback' }).length, 1)
+  assert.deepEqual(filterCars('Honda', { type: 'Coupe' }), [])
+  assert.deepEqual(filterCars('', { make: 'Toyota', model: 'RAV4' }).map((car) => car.year), [2022, 2026])
+  assert.equal(filterCars('', { make: 'Honda', model: 'CR-V', year: '2027' })[0].mpg, 37)
+  assert.equal(filterCars('', { make: 'Toyota', model: 'RAV4', year: '2026' })[0].hp, 236)
 })
 
 test('all profiles use published length, height and axle separation in the same drawing units', () => {

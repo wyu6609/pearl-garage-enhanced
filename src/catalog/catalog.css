@@ -38,3 +38,20 @@
 .catalog-3d-controls { display: flex; flex-wrap: wrap; gap: 5px 8px; margin-top: 9px; }
 .catalog-3d-controls button { font-size: .72rem; padding-inline: 9px; }
 .catalog-3d p { color: var(--muted); line-height: 1.42; font-size: .78rem; }
+
+.catalog-art-link { display: block; position: relative; width: 100%; text-decoration: none; cursor: pointer; }
+.catalog-art-link:hover { background: #223044; }
+.catalog-art-link:focus-visible { outline-offset: -5px; outline-color: #def4ff; }
+.catalog-toolbar { display: grid; grid-template-columns: minmax(205px, 1.7fr) repeat(4, minmax(0, 1fr)); }
+.catalog-filter select { width: 100%; }
+.catalog-details { margin-bottom: 12px; font-size: .83rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 9px; }
+.catalog-details summary { cursor: pointer; width: fit-content; font-weight: 650; color: var(--ink); }
+.catalog-details p { margin-bottom: 0; }
+@media (max-width: 940px) {
+  .catalog-toolbar { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .catalog-toolbar .search { grid-column: 1 / -1; }
+}
+@media (max-width: 540px) {
+  .catalog-toolbar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .catalog-caption { min-width: 0; }
+}

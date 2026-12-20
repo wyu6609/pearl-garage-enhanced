@@ -25,6 +25,9 @@ class PreviewBoundary extends React.Component {
 // Original silhouettes, drawn in a normalized box and scaled to published exterior dimensions.
 const profiles = {
   rav4: 'M0 .70 L.018 .50 .14 .42 .24 .16 .37 0 .70 0 .81 .12 .88 .31 .975 .38 1 .60 1 .78 .96 .83 .045 .83 0 .77Z',
+  rav4new: 'M0 .68 L.015 .53 .1 .45 .191 .31 .29 .11 .38 0 .72 0 .83 .16 .86 .29 .98 .40 1 .58 1 .76 .965 .83 .035 .83Z',
+  civic: 'M0 .71 L.025 .49 .17 .41 .235 .35 .38 .085 .49 0 .67 .05 .79 .28 .94 .44 1 .58 .98 .80 .04 .84Z',
+  camry: 'M0 .68 L.021 .49 .17 .39 .23 .38 .35 .14 .48 0 .66 .035 .77 .24 .84 .39 .98 .48 1 .65 .97 .81 .04 .84Z',
   crv: 'M0 .72 L.02 .52 .11 .42 .23 .33 .33 .12 .49 0 .70 .01 .79 .16 .87 .34 .97 .41 1 .61 .985 .78 .93 .82 .04 .82Z',
   prius: 'M0 .70 Q.02 .48 .15 .32 L.36 .08 Q.43 0 .52 0 Q.62 0 .71 .15 L.83 .34 .97 .53 1 .69 .97 .82 .05 .82Z',
   mustang: 'M0 .71 L.018 .52 .15 .40 .23 .35 .36 .09 Q.42 0 .55 0 .64 0 .72 .16 L.83 .34 .97 .47 1 .65 .975 .82 .04 .82Z',
@@ -55,14 +58,26 @@ function Profile({ car }) {
 function CarCard({ car }) {
   const [previewOpen, setPreviewOpen] = useState(false)
   const name = carName(car)
-  const hasPreview = car.body === 'crv'
+  const hasPreview = car.preview === 'crv'
   const previewId = car.id + '-preview'
   return (
     <article className="catalog-card" aria-label={name}>
-      <div className="catalog-art">
-        <span className="catalog-chip">{car.demo ? 'Interactive 3D' : hasPreview ? 'Dimensioned 3D preview' : 'Illustrated profile'}</span>
-        <Profile car={car} />
-      </div>
+      {car.demo ? (
+        <a className="catalog-art catalog-art-link" href={car.demo} aria-label={`Open the ${name} 3D simulator`}>
+          <span className="catalog-chip">Interactive 3D</span>
+          <Profile car={car} />
+        </a>
+      ) : hasPreview ? (
+        <button className="catalog-art catalog-art-link" type="button" aria-label={`${previewOpen ? 'Close' : 'Open'} ${name} 3D preview`} aria-expanded={previewOpen} aria-controls={previewOpen ? previewId : undefined} onClick={() => setPreviewOpen(!previewOpen)}>
+          <span className="catalog-chip">Dimensioned 3D preview</span>
+          <Profile car={car} />
+        </button>
+      ) : (
+        <div className="catalog-art">
+          <span className="catalog-chip">Illustrated profile</span>
+          <Profile car={car} />
+        </div>
+      )}
       <div className="catalog-card-content">
         <p className="catalog-trim">{car.type} · {car.trim}</p>
         <h2>{name}</h2>
@@ -72,7 +87,13 @@ function CarCard({ car }) {
           <div><dt>Height</dt><dd>{car.height} in</dd></div>
           <div><dt>Wheelbase</dt><dd>{car.wheelbase} in</dd></div>
           <div><dt>Power</dt><dd>{car.hp} hp</dd></div>
+          <div><dt>EPA combined</dt><dd>{car.mpg} mpg</dd></div>
         </dl>
+        <details className="catalog-details">
+          <summary>Powertrain details</summary>
+          <p>{car.engine} · {car.drive}. U.S. model-year specifications; actual fuel use varies.</p>
+          {car.economySource && <a className="text-link" href={car.economySource} target="_blank" rel="noreferrer">EPA fuel-economy record</a>}
+        </details>
         <div className="catalog-links">
           {car.demo && <a className="primary" href={car.demo}>Open Pearl simulation</a>}
           {hasPreview && (
@@ -100,9 +121,21 @@ function CarCard({ car }) {
 
 export function Directory() {
   const [query, search] = useState('')
-  const [type, filter] = useState('')
-  const matches = filterCars(query, type)
-  const types = [...new Set(cars.map((car) => car.type))].sort()
+  const [filters, setFilters] = useState({ make: '', model: '', year: '', type: '' })
+  const matches = filterCars(query, filters)
+  const values = (key, list = cars) => [...new Set(list.map((car) => car[key]))].sort()
+  const makes = values('make')
+  const models = values('model', filters.make ? cars.filter((car) => car.make === filters.make) : cars)
+  const years = values('year').reverse()
+  const types = values('type')
+  const set = (key, value) => setFilters((previous) => {
+    const next = { ...previous, [key]: value }
+    if (key === 'make' && next.model && !cars.some((car) => car.make === value && car.model === next.model) && value) {
+      next.model = ''
+    }
+    return next
+  })
+  const reset = () => { search(''); setFilters({ make: '', model: '', year: '', type: '' }) }
   return (
     <section className="subpage catalog-page" aria-labelledby="catalog-heading">
       <div className="catalog-intro">
@@ -115,12 +148,19 @@ export function Directory() {
           <Search size={18} aria-hidden="true" />
           <input type="search" aria-label="Search cars" placeholder="Search by make, model, year or trim" value={query} onChange={(event) => search(event.target.value)} />
         </label>
-        <label className="catalog-filter">Body style
-          <select value={type} onChange={(event) => filter(event.target.value)}>
-            <option value="">All body styles</option>
-            {types.map((value) => <option key={value}>{value}</option>)}
-          </select>
-        </label>
+        {[
+          ['make', 'Make', 'All makes', makes],
+          ['model', 'Model', 'All models', models],
+          ['year', 'Model year', 'All years', years],
+          ['type', 'Body style', 'All body styles', types],
+        ].map(([key, label, placeholder, options]) => (
+          <label className="catalog-filter" key={key}>{label}
+            <select aria-label={label} value={filters[key]} onChange={(event) => set(key, event.target.value)}>
+              <option value="">{placeholder}</option>
+              {options.map((value) => <option key={value}>{value}</option>)}
+            </select>
+          </label>
+        ))}
       </div>
       <div className="catalog-caption">
         <strong role="status">{matches.length} {matches.length === 1 ? 'car' : 'cars'}</strong>
@@ -133,7 +173,7 @@ export function Directory() {
       ) : (
         <div className="empty">
           <p>No cars match those filters.</p>
-          <button className="text-link" type="button" onClick={() => { search(''); filter('') }}>Clear search and filters</button>
+          <button className="text-link" type="button" onClick={reset}>Clear search and filters</button>
         </div>
       )}
     </section>
