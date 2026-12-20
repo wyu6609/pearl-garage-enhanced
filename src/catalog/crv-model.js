@@ -1,5 +1,6 @@
 import * as T from 'three'
-import { shell, block } from './mesh-primitives.js'
+import { shell, block, mountBetween } from './mesh-primitives.js'
+import { addGlazing } from './glazing.js'
 
 import { addFactoryWheels, INCH, wheelLayout } from './factory-wheels.js'
 export { INCH } from './factory-wheels.js'
@@ -22,11 +23,11 @@ export function createCrvModel(spec) {
   ], paint, l, w, h, { ...wheelLayout(spec), gap: .047 })
   exterior.name = 'coachwork'
   group.add(exterior)
-  group.add(shell([
+  addGlazing(group, spec, [
     [-.425, .54, .66, .36], [-.365, .56, .82, .39],
     [-.27, .58, .96, .40], [-.19, .58, .973, .403],
     [.06, .60, .96, .397], [.15, .61, .88, .37], [.24, .60, .63, .40],
-  ], glass, l, w, h))
+  ], { frame: paint, glass, length: l, width: w, height: h })
   group.add(shell([
     [-.28, .933, .962, .365], [-.19, .954, .992, .38],
     [-.13, .955, 1, .385], [.058, .944, .982, .379],
@@ -34,6 +35,8 @@ export function createCrvModel(spec) {
   ], paint, l, w, h))
   addFactoryWheels(group, spec, { rubber: black, alloy, hub: black, dark: true, spokes: 10 })
   for (const side of [-1, 1]) {
+    mountBetween(group, black, [l * .046, h * .675, side * w * .294],
+      [l * .046, h * .714, side * w * .434])
     block(group, black, [.12, .034, w * .039], [l * .046, h * .713, side * w * .458])
     block(group, paint, [.115, .076, w * .081], [l * .044, h * .741, side * w * .458])
     block(group, bright, [.018, .036, w * .178], [l * .5 - .01, h * .429, side * w * .258])

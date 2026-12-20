@@ -1,7 +1,8 @@
 import * as T from 'three'
 import { createCrvModel } from './crv-model.js'
 import { addFactoryWheels, INCH, wheelLayout } from './factory-wheels.js'
-import { shell, block } from './mesh-primitives.js'
+import { shell, block, mountBetween } from './mesh-primitives.js'
+import { addGlazing } from './glazing.js'
 
 // Profiles are original shape studies. The shell is normalized to factory
 // dimensions; only the envelope and axle separation are dimensional claims.
@@ -56,12 +57,12 @@ export function createCatalogModel(car) {
   ], enamel, l, w, h, { ...wheelLayout(car), squared: car.preview === 'rav4new', gap: car.type === 'SUV' ? .048 : .032 })
   exterior.name = 'coachwork'
   shop.add(exterior)
-  shop.add(shell([
+  addGlazing(shop, car, [
     [roofBack, tail - .01, tail + .07, rear * .87],
     [crownBack, .59, .97, side * .77],
     [crownFront, .57, .96, side * .74],
     [roofFront, hood - .02, hood + .04, side * .86],
-  ], glass, l, w, h))
+  ], { frame: enamel, glass, length: l, width: w, height: h })
   const roofCenter = (crownBack + crownFront) / 2
   shop.add(shell([
     [crownBack - .025, .925, .952, side * .63],
@@ -73,7 +74,11 @@ export function createCatalogModel(car) {
   const darkWheel = ['rav4new', 'crv27', 'civic'].includes(car.preview)
   addFactoryWheels(shop, car, { rubber: tire, alloy, hub: trim, dark: darkWheel, spokes: ({ camry: 10, mustang: 5, prius: 5, civic: 10, crv27: 10, rav4new: 10 })[car.preview] })
   for (const sign of [-1, 1]) {
-    block(shop, enamel, [.12, .070, .13], [l * roofFront * .81, h * .678, sign * (w / 2 - .065)])
+    const mirrorX = l * roofFront * .81
+    const mirrorY = h * .678
+    mountBetween(shop, trim, [mirrorX, mirrorY - .066, sign * w * .287],
+      [mirrorX, mirrorY - .02, sign * (w / 2 - .100)])
+    block(shop, enamel, [.12, .070, .13], [mirrorX, mirrorY, sign * (w / 2 - .065)])
     const lampY = h * (hood - .105)
     const lampZ = sign * w * (nose - .09)
     block(shop, light, [.024, .033, w * .16], [l * .5 - .012, lampY, lampZ])

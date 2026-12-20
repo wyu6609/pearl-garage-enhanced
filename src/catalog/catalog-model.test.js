@@ -17,7 +17,7 @@ test('each factory profile fits its measured envelope', () => {
     assert.ok(Math.abs(span.y / INCH - car.height) < 0.001, car.id + ' height')
     assert.ok(Math.abs(span.z / INCH - car.width) < 0.001, car.id + ' width')
     assert.ok(Math.abs(bbox.min.y) < 1e-6, car.id + ' ground')
-    const wheels = model.children.filter((part) => part.geometry.type === 'CylinderGeometry')
+    const wheels = model.children.filter((part) => part.name === 'tire')
     assert.ok(Math.abs((Math.max(...wheels.map((part) => part.position.x)) - Math.min(...wheels.map((part) => part.position.x))) / INCH - car.wheelbase) < 0.001)
     const positions = model.getObjectByName('coachwork').geometry.getAttribute('position').array
     bodyBuffers.add(JSON.stringify(Array.from(positions, (v) => v.toFixed(4))))
@@ -68,6 +68,27 @@ test('the exterior cutouts follow both tire centers without covering the upper s
       assert.ok(vertices.length > 1, car.id)
       const opening = Math.min(...vertices.map((i) => exterior.getY(i)))
       assert.ok(opening > tire.position.y + tire.geometry.parameters.radiusTop, car.id + ' upper sidewall')
+    }
+  }
+})
+
+test('non-Pearl cabins have distinct side glass and separate front and rear panes', () => {
+  for (const car of cars.filter(({ preview }) => preview !== 'pearl')) {
+    const glazing = createCatalogModel(car).getObjectByName('Glazing and pillars')
+    assert.ok(glazing.getObjectByName('Windshield'))
+    assert.ok(glazing.getObjectByName('Rear glass'))
+    for (const side of [-1, 1]) {
+      const panes = glazing.children.filter(({ name }) => name.startsWith(`Side pane ${side}:`))
+      assert.equal(panes.length, car.type === 'Coupe' ? 2 : 3)
+      for (const pane of panes) {
+        const positions = pane.geometry.getAttribute('position').array
+        assert.ok(positions.every(Number.isFinite), car.id)
+      }
+      for (let i = 1; i < panes.length; i++) {
+        const previous = panes[i - 1].geometry.getAttribute('position'), current = panes[i].geometry.getAttribute('position')
+        assert.ok(current.getX(0) > previous.getX(previous.count - 2), car.id + ' lower pillar gap')
+        assert.ok(current.getX(1) > previous.getX(previous.count - 1), car.id + ' upper pillar gap')
+      }
     }
   }
 })

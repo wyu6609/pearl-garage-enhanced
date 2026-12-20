@@ -68,3 +68,15 @@ export function block(group, material, size, position) {
   return mesh
 }
 
+
+// A short connector whose endpoints are explicit body coordinates.
+export function mountBetween(group, material, from, to, diameter = .036) {
+  const start = new T.Vector3(...from), end = new T.Vector3(...to)
+  const delta = end.clone().sub(start)
+  const mesh = new T.Mesh(new T.CylinderGeometry(diameter / 2, diameter / 2, delta.length(), 10), material)
+  mesh.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), delta.normalize())
+  mesh.position.copy(start).lerp(end, .5)
+  mesh.name = 'Mirror mount'
+  group.add(mesh)
+  return mesh
+}

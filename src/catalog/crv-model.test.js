@@ -13,7 +13,7 @@ test('CR-V preview fits the OEM envelope and uses the published wheelbase', () =
   assert.ok(Math.abs(size.y / INCH - source.height) < 0.001)
   assert.ok(Math.abs(size.z / INCH - source.width) < 0.001)
   assert.ok(Math.abs(bounds.min.y) < 1e-6)
-  const tireXs = car.children.filter((child) => child.geometry.type === 'CylinderGeometry')
+  const tireXs = car.children.filter((child) => child.name === 'tire')
     .map((child) => child.position.x)
   assert.ok(Math.abs((Math.max(...tireXs) - Math.min(...tireXs)) / INCH - source.wheelbase) < 0.001)
 })
