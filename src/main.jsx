@@ -7,7 +7,7 @@ import { Overview, ServicePlan, VehicleInfo } from './Overview'
 import { ServiceLog } from './ServiceLog'
 import { Health, Coverage } from './Archive'
 import './style.css'
-import { read, persist } from './storage'
+import { inspectStored, persist } from './storage'
 
 const sections = [
   ['overview', 'Overview', 'Pearl', CarFront],
@@ -60,10 +60,13 @@ function App() {
   const [section, setSection] = useState(readRoute)
   // Only a full page load on Overview should start the intro.
   const [showIntro, setShowIntro] = useState(section === 'overview')
-  const [odo, setOdo] = useState(() =>
-    read('odo', { miles: BASE_ODO, date: BASE_DATE, annual: ANNUAL_MILES }),
-  )
-  const [custom, setCustom] = useState(() => read('custom', []))
+  const [loaded] = useState(() => ({
+    odo: inspectStored('odo', { miles: BASE_ODO, date: BASE_DATE, annual: ANNUAL_MILES }),
+    custom: inspectStored('custom', []),
+  }))
+  const [odo, setOdo] = useState(loaded.odo.value)
+  const [custom, setCustom] = useState(loaded.custom.value)
+  const [showStorageNotice, setShowStorageNotice] = useState(loaded.odo.damaged || loaded.custom.damaged)
   const [modal, open] = useState(null)
   const [toast, message] = useState('')
   const [initialId, focusRow] = useState(null)
@@ -171,6 +174,12 @@ function App() {
     <>
       <Header section={section} add={() => open('entry')} />
       <main key={section}>
+        {showStorageNotice && (
+          <div className="storage-notice" role="status">
+            <span>Some data saved in this browser couldn’t be read. Pearl opened with defaults for the affected data.</span>
+            <button type="button" className="text-link" onClick={() => setShowStorageNotice(false)}>Dismiss</button>
+          </div>
+        )}
         {section === 'overview' && (
           <Overview showIntro={showIntro} covered={!!modal} plan={plan} odo={odo} open={open} edit={edit} />
         )}

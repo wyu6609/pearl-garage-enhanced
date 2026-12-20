@@ -48,3 +48,17 @@ test('personal log survives reload, exports, and removes without touching built-
   await expect(record).toHaveCount(0)
   await expect(page.getByRole('row').nth(1)).toBeVisible()
 })
+
+test('damaged browser data does not blank the dashboard or overwrite the original on load', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('pearl-records-v1', '{"unexpected":"shape"}')
+    localStorage.setItem('pearl-odo-v1', '{"miles":"bad"}')
+  })
+  await page.goto('/#maintenance')
+  await expect(page.getByRole('heading', { name: 'Service log' })).toBeVisible()
+  await expect(page.getByText('Some data saved in this browser', { exact: false })).toBeVisible()
+  await expect(page.getByRole('row').nth(1)).toBeVisible()
+  expect(await page.evaluate(() => localStorage.getItem('pearl-records-v1'))).toBe('{"unexpected":"shape"}')
+  await page.getByRole('button', { name: 'Dismiss' }).click()
+  await expect(page.getByText('Some data saved in this browser', { exact: false })).toHaveCount(0)
+})
