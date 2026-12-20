@@ -1,7 +1,7 @@
 const keys = {
-  odo: 'pearl-odo-v1',
-  custom: 'pearl-records-v1',
-  hybrid: 'pearl-hybrid-power-v1',
+  odo: 'pearl-enhanced-odo-v1',
+  custom: 'pearl-enhanced-records-v1',
+  hybrid: 'pearl-enhanced-hybrid-power-v1',
 }
 
 const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value)

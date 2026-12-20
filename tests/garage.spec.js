@@ -4,6 +4,7 @@ test('all dashboard routes render from the production build', async ({ page }) =
   const errors = []
   page.on('pageerror', (error) => errors.push(error.message))
   await page.goto('/#maintenance')
+  await expect(page).toHaveTitle(/Pearl Garage Enhanced/)
   for (const route of ['maintenance', 'health', 'recall', 'overview']) {
     const link = page.locator(`nav a[href="#${route}"]`)
     await link.click()
@@ -51,14 +52,34 @@ test('personal log survives reload, exports, and removes without touching built-
 
 test('damaged browser data does not blank the dashboard or overwrite the original on load', async ({ page }) => {
   await page.addInitScript(() => {
-    localStorage.setItem('pearl-records-v1', '{"unexpected":"shape"}')
-    localStorage.setItem('pearl-odo-v1', '{"miles":"bad"}')
+    localStorage.setItem('pearl-enhanced-records-v1', '{"unexpected":"shape"}')
+    localStorage.setItem('pearl-enhanced-odo-v1', '{"miles":"bad"}')
   })
   await page.goto('/#maintenance')
   await expect(page.getByRole('heading', { name: 'Service log' })).toBeVisible()
   await expect(page.getByText('Some data saved in this browser', { exact: false })).toBeVisible()
   await expect(page.getByRole('row').nth(1)).toBeVisible()
-  expect(await page.evaluate(() => localStorage.getItem('pearl-records-v1'))).toBe('{"unexpected":"shape"}')
+  expect(await page.evaluate(() => localStorage.getItem('pearl-enhanced-records-v1'))).toBe('{"unexpected":"shape"}')
   await page.getByRole('button', { name: 'Dismiss' }).click()
   await expect(page.getByText('Some data saved in this browser', { exact: false })).toHaveCount(0)
+})
+
+test('enhanced uses separate browser storage from the original site', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('pearl-records-v1', 'original-fixture')
+    localStorage.setItem('pearl-odo-v1', 'original-odometer')
+  })
+  await page.goto('/#maintenance')
+  await expect(page.getByText('Some data saved in this browser', { exact: false })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Log service' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Log service' })
+  await dialog.getByLabel('Service title').fill('Enhanced only fixture')
+  await dialog.getByLabel('Shop or dealership').fill('Fixture Garage')
+  await dialog.getByRole('button', { name: 'Save record' }).click()
+  const keys = await page.evaluate(() => ({
+    original: localStorage.getItem('pearl-records-v1'),
+    enhanced: JSON.parse(localStorage.getItem('pearl-enhanced-records-v1')),
+  }))
+  expect(keys.original).toBe('original-fixture')
+  expect(keys.enhanced).toEqual([expect.objectContaining({ title: 'Enhanced only fixture' })])
 })

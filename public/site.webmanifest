@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Pearl Garage",
-  "short_name": "Pearl",
+  "name": "Pearl Garage Enhanced",
+  "short_name": "Pearl Enhanced",
   "description": "Pearl's Toyota RAV4 Hybrid service log and 360° viewer.",
   "start_url": "./",
   "scope": "./",

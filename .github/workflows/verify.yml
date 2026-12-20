@@ -1,8 +1,13 @@
-name: Verify Pearl Garage
+name: Verify and publish Pearl Garage
 
 on:
   push:
   pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: pearl-garage-enhanced-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -11,6 +16,11 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 12
+    outputs:
+      publish: ${{ steps.destination.outputs.publish }}
+    permissions:
+      contents: read
+      pages: read
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -21,3 +31,39 @@ jobs:
       - run: npm test
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
+      - name: Check configured Pages settings
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        id: pages
+        continue-on-error: ${{ github.event_name == 'push' }}
+        uses: actions/configure-pages@v5
+      - name: Verify this deployment targets the Enhanced site
+        if: steps.pages.outcome == 'success'
+        id: destination
+        env:
+          PAGES_URL: ${{ steps.pages.outputs.base_url }}
+        run: |
+          if [ "${PAGES_URL%/}" != 'https://wyu6609.github.io/pearl-garage-enhanced' ]; then
+            echo 'Unexpected Pages destination. Nothing was published.' >&2
+            exit 1
+          fi
+          echo 'publish=true' >> "$GITHUB_OUTPUT"
+      - name: Upload the same production build that passed browser tests
+        if: steps.destination.outputs.publish == 'true'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: .test-dist
+  deploy:
+    needs: verify
+    if: needs.verify.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

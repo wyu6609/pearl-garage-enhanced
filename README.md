@@ -89,3 +89,14 @@ For the production-build browser checks, install Chromium with
 The browser suite runs desktop and touch-sized Chromium against an isolated
 build, checks the dashboard routes, and exercises save, reload, export, and
 removal with synthetic data. It does not publish the app or alter `docs/`.
+
+### Enhanced edition and browser data
+
+The Enhanced demo uses separate browser storage keys. It does not read or
+modify saved entries from the original Pearl Garage, even when both project
+sites share the same GitHub Pages origin. Export remains local to the browser.
+
+For the Enhanced project URL, select **GitHub Actions** as the Pages source in
+the enhanced repository's settings. Run **Verify and publish Pearl Garage**
+from Actions for the first deployment. Once configured, main pushes publish
+the build that passed the browser tests; pull requests never publish.
