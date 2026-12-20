@@ -100,3 +100,11 @@ For the Enhanced project URL, select **GitHub Actions** as the Pages source in
 the enhanced repository's settings. Run **Verify and publish Pearl Garage**
 from Actions for the first deployment. Once configured, main pushes publish
 the build that passed the browser tests; pull requests never publish.
+
+### Car Library
+
+Add one U.S. model year, trim and drivetrain at a time to
+`src/catalog/cars.js`. Include a primary manufacturer specs link. The library
+uses a shared inch-based view box for side-by-side comparisons; vehicle
+outlines are original illustrations, not scanned or licensed factory meshes.
+Keep comparison dimensions and availability of interactive 3D explicit.

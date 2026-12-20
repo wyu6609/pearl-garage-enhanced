@@ -1,16 +1,18 @@
 import React, { useState, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
-import { CarFront, ClipboardList, HeartPulse, ShieldCheck, Plus, Check, AlertCircle } from 'lucide-react'
+import { CarFront, ClipboardList, HeartPulse, ShieldCheck, Plus, Check, AlertCircle, LibraryBig } from 'lucide-react'
 import { BASE_ODO, BASE_DATE, ANNUAL_MILES, records, dealerVisits, dealerCounts } from './data'
 import { forecast, Modal, Facts } from './ui'
 import { Overview, ServicePlan, VehicleInfo } from './Overview'
 import { ServiceLog } from './ServiceLog'
 import { Health, Coverage } from './Archive'
+import { Directory } from './catalog/Directory'
 import './style.css'
 import { inspectStored, persist } from './storage'
 
 const sections = [
   ['overview', 'Overview', 'Pearl', CarFront],
+  ['library', 'Car Library', 'Library', LibraryBig],
   ['maintenance', 'Service log', 'Service log', ClipboardList],
   ['health', 'Vehicle health', 'Health', HeartPulse],
   ['recall', 'Recall & coverage', 'Recall', ShieldCheck],
@@ -31,7 +33,7 @@ function Header({ section, add }) {
           </span>
           My Garage
         </a>
-        <nav aria-label="Garage">
+        <nav aria-label="Garage" style={{ "--nav-count": sections.length }}>
           {sections.map(([id, full, short, Icon]) => (
             <a key={id} href={'#' + id} aria-current={section === id ? 'page' : undefined}>
               <Icon size={22} />
@@ -207,6 +209,7 @@ function App() {
             }}
           />
         )}
+        {section === 'library' && <Directory />}
         {section === 'health' && <Health odo={odo} openRecord={openRecord} />}
         {section === 'recall' && <Coverage openRecord={openRecord} />}
       </main>

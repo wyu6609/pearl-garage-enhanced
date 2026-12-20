@@ -1306,7 +1306,7 @@ form input[type='date'] {
     left: 0;
     right: 0;
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(var(--nav-count, 4), minmax(0, 1fr));
     align-items: center;
     gap: 0;
     height: var(--bottom);
