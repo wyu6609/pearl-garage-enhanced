@@ -83,3 +83,15 @@ test('enhanced uses separate browser storage from the original site', async ({ p
   expect(keys.original).toBe('original-fixture')
   expect(keys.enhanced).toEqual([expect.objectContaining({ title: 'Enhanced only fixture' })])
 })
+
+test('keyboard users can bypass navigation without changing the current section', async ({ page }) => {
+  await page.goto('/#maintenance')
+  await page.keyboard.press('Tab')
+  const skip = page.getByRole('link', { name: 'Skip to main content' })
+  await expect(skip).toBeFocused()
+  await expect(skip).toBeInViewport()
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('main')).toBeFocused()
+  await expect(page).toHaveURL(/#maintenance$/)
+  await expect(page.getByRole('heading', { name: 'Service log' })).toBeVisible()
+})

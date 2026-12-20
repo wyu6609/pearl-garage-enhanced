@@ -1721,3 +1721,21 @@ dialog:has(.vehicle-specs) .sheet-heading {
   color: #573900;
   font-size: 0.875rem;
 }
+
+.skip-link {
+  position: fixed;
+  inset: 12px auto auto 12px;
+  z-index: 100;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: #161616;
+  color: #fff;
+  font-weight: 700;
+  transform: translateY(calc(-100% - 24px));
+}
+.skip-link:focus {
+  transform: none;
+}
+#main-content:focus {
+  outline: none;
+}

@@ -172,8 +172,19 @@ function App() {
   const edit = () => open('mileage')
   return (
     <>
+      <a
+        className="skip-link"
+        href="#main-content"
+        onClick={(event) => {
+          // The existing hash identifies the current dashboard route.
+          event.preventDefault()
+          document.getElementById('main-content')?.focus()
+        }}
+      >
+        Skip to main content
+      </a>
       <Header section={section} add={() => open('entry')} />
-      <main key={section}>
+      <main key={section} id="main-content" tabIndex={-1}>
         {showStorageNotice && (
           <div className="storage-notice" role="status">
             <span>Some data saved in this browser couldn’t be read. Pearl opened with defaults for the affected data.</span>
