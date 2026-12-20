@@ -55,10 +55,9 @@ function Profile({ car }) {
   )
 }
 
-function CarCard({ car }) {
-  const [previewOpen, setPreviewOpen] = useState(false)
+function CarCard({ car, previewOpen, togglePreview }) {
   const name = carName(car)
-  const hasPreview = car.preview === 'crv'
+  const hasPreview = Boolean(car.preview)
   const previewId = car.id + '-preview'
   return (
     <article className="catalog-card" aria-label={name}>
@@ -68,7 +67,7 @@ function CarCard({ car }) {
           <Profile car={car} />
         </a>
       ) : hasPreview ? (
-        <button className="catalog-art catalog-art-link" type="button" aria-label={`${previewOpen ? 'Close' : 'Open'} ${name} 3D preview`} aria-expanded={previewOpen} aria-controls={previewOpen ? previewId : undefined} onClick={() => setPreviewOpen(!previewOpen)}>
+        <button className="catalog-art catalog-art-link" type="button" aria-label={`${previewOpen ? 'Close' : 'Open'} ${name} 3D preview`} aria-expanded={previewOpen} aria-controls={previewOpen ? previewId : undefined} onClick={togglePreview}>
           <span className="catalog-chip">Dimensioned 3D preview</span>
           <Profile car={car} />
         </button>
@@ -97,8 +96,8 @@ function CarCard({ car }) {
         <div className="catalog-links">
           {car.demo && <a className="primary" href={car.demo}>Open Pearl simulation</a>}
           {hasPreview && (
-            <button className="secondary" type="button" aria-expanded={previewOpen} aria-controls={previewOpen ? previewId : undefined} onClick={() => setPreviewOpen(!previewOpen)}>
-              {previewOpen ? 'Close 3D preview' : 'View CR-V in 3D'}
+            <button className="secondary" type="button" aria-expanded={previewOpen} aria-controls={previewOpen ? previewId : undefined} onClick={togglePreview}>
+              {previewOpen ? 'Close 3D preview' : `View ${car.model} in 3D`}
             </button>
           )}
           <a className="text-link" href={car.source} target="_blank" rel="noreferrer" aria-label={`Factory specs for ${name}`}>
@@ -121,6 +120,7 @@ function CarCard({ car }) {
 
 export function Directory() {
   const [query, search] = useState('')
+  const [previewId, setPreview] = useState(null)
   const [filters, setFilters] = useState({ make: '', model: '', year: '', type: '' })
   const matches = filterCars(query, filters)
   const values = (key, list = cars) => [...new Set(list.map((car) => car[key]))].sort()
@@ -128,14 +128,17 @@ export function Directory() {
   const models = values('model', filters.make ? cars.filter((car) => car.make === filters.make) : cars)
   const years = values('year').reverse()
   const types = values('type')
-  const set = (key, value) => setFilters((previous) => {
-    const next = { ...previous, [key]: value }
-    if (key === 'make' && next.model && !cars.some((car) => car.make === value && car.model === next.model) && value) {
-      next.model = ''
-    }
-    return next
-  })
-  const reset = () => { search(''); setFilters({ make: '', model: '', year: '', type: '' }) }
+  const set = (key, value) => {
+    setPreview(null)
+    setFilters((previous) => {
+      const next = { ...previous, [key]: value }
+      if (key === 'make' && value && next.model && !cars.some((car) => car.make === value && car.model === next.model)) {
+        next.model = ''
+      }
+      return next
+    })
+  }
+  const reset = () => { setPreview(null); search(''); setFilters({ make: '', model: '', year: '', type: '' }) }
   return (
     <section className="subpage catalog-page" aria-labelledby="catalog-heading">
       <div className="catalog-intro">
@@ -146,7 +149,7 @@ export function Directory() {
       <div className="catalog-toolbar">
         <label className="search">
           <Search size={18} aria-hidden="true" />
-          <input type="search" aria-label="Search cars" placeholder="Search by make, model, year or trim" value={query} onChange={(event) => search(event.target.value)} />
+          <input type="search" aria-label="Search cars" placeholder="Search by make, model, year or trim" value={query} onChange={(event) => { setPreview(null); search(event.target.value) }} />
         </label>
         {[
           ['make', 'Make', 'All makes', makes],
@@ -168,7 +171,10 @@ export function Directory() {
       </div>
       {matches.length ? (
         <div className="catalog-grid">
-          {matches.map((car) => <CarCard key={car.id} car={car} />)}
+          {matches.map((car) => (
+            <CarCard key={car.id} car={car} previewOpen={previewId === car.id}
+              togglePreview={() => setPreview((current) => current === car.id ? null : car.id)} />
+          ))}
         </div>
       ) : (
         <div className="empty">

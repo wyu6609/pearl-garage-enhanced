@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react'
 import * as T from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
-import { createCrvModel } from './crv-model'
+import { createCatalogModel } from './catalog-model'
+import { carName } from './cars'
 
 export default function ProfileViewer({ car }) {
   const mount = useRef(null)
@@ -38,7 +39,7 @@ export default function ProfileViewer({ car }) {
     const fill = new T.DirectionalLight(0x8db5ff, 1.5)
     fill.position.set(-4, 3, -5)
     const grid = new T.GridHelper(20, 20, 0x495a73, 0x31405a)
-    scene.add(new T.HemisphereLight(0xe5f5ff, 0x6f7180, 2.2), lamp, fill, grid, createCrvModel(car))
+    scene.add(new T.HemisphereLight(0xe5f5ff, 0x6f7180, 2.2), lamp, fill, grid, createCatalogModel(car))
     const resize = () => {
       const w = host.clientWidth, h = host.clientHeight
       if (!w || !h) return
@@ -83,7 +84,7 @@ export default function ProfileViewer({ car }) {
   }, [car])
 
   return (
-    <div className="catalog-3d" aria-label="Rotatable CR-V preview">
+    <div className="catalog-3d" role="group" aria-label={`Rotatable ${carName(car)} preview`}>
       <div ref={mount} className="catalog-3d-stage" hidden={failed} />
       {failed ? (
         <p role="status">3D graphics aren’t available in this browser. The scaled profile and factory specs still work.</p>

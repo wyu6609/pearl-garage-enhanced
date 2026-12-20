@@ -120,7 +120,7 @@ test('CR-V preview discloses approximate styling and closes without losing the c
   const errors = []
   page.on('pageerror', (error) => errors.push(error.message))
   await page.goto('/#library')
-  const open = page.getByRole('button', { name: 'View CR-V in 3D' })
+  const open = page.getByRole('article', { name: '2025 Honda CR-V' }).getByRole('button', { name: 'View CR-V in 3D' })
   await page.getByRole('button', { name: 'Open 2025 Honda CR-V 3D preview' }).click()
   await expect(page.getByText(/styling and axle offsets are approximate/)).toBeVisible()
   const controls = page.getByRole('button', { name: 'Rotate left' })
@@ -139,7 +139,7 @@ test('CR-V preview discloses approximate styling and closes without losing the c
 test('an unavailable 3D asset cannot take down the library', async ({ page }) => {
   await page.route('**/assets/ProfileViewer-*.js', (route) => route.abort())
   await page.goto('/#library')
-  await page.getByRole('button', { name: 'View CR-V in 3D' }).click()
+  await page.getByRole('article', { name: '2025 Honda CR-V' }).getByRole('button', { name: 'View CR-V in 3D' }).click()
   await expect(page.getByText('The 3D preview couldn’t load.', { exact: false })).toBeVisible()
   await expect(page.getByRole('article', { name: '2025 Honda CR-V' })).toContainText('106.3 in')
   await page.getByRole('button', { name: 'Close 3D preview' }).click()
@@ -164,4 +164,18 @@ test('make, dependent model, and year filters can isolate the exact trim year', 
   await page.getByRole('button', { name: 'Clear search and filters' }).click()
   await page.getByRole('link', { name: 'Open the 2022 Toyota RAV4 3D simulator' }).click()
   await expect(page).toHaveURL(/#overview$/)
+})
+
+test('every car has a clickable preview and only one WebGL viewer stays open', async ({ page }) => {
+  await page.goto('/#library')
+  await expect(page.getByRole('button', { name: /^Open .* 3D preview$/ })).toHaveCount(7)
+  await expect(page.getByRole('link', { name: 'Open the 2022 Toyota RAV4 3D simulator' })).toBeVisible()
+  const prius = page.getByRole('article', { name: '2024 Toyota Prius' })
+  await prius.getByRole('button', { name: 'Open 2024 Toyota Prius 3D preview' }).click()
+  await expect(prius.getByText(/styling and axle offsets are approximate/)).toBeVisible()
+  const mustang = page.getByRole('article', { name: '2025 Ford Mustang' })
+  await mustang.getByRole('button', { name: 'Open 2025 Ford Mustang 3D preview' }).click()
+  await expect(mustang.getByText(/styling and axle offsets are approximate/)).toBeVisible()
+  await expect(prius.getByText(/styling and axle offsets are approximate/)).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Close 3D preview', exact: true })).toHaveCount(1)
 })
