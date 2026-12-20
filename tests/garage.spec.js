@@ -173,7 +173,7 @@ test('every car has a clickable preview and only one WebGL viewer stays open', a
   await expect(page.getByRole('button', { name: /^Open .* 3D preview$/ })).toHaveCount(8)
   const cards = [
     ['2022 Toyota RAV4', /axle spacing is modeled at 105.9 in/],
-    ['2026 Toyota RAV4', /235\/60R18.*Track spacing is estimated/],
+    ['2026 Toyota RAV4', /235\/60R18.*62.8 \/ 63.4 in/],
     ['2025 Honda CR-V', /235\/60R18.*63.3 \/ 63.9 in/],
     ['2027 Honda CR-V', /235\/60R18.*63.3 \/ 63.9 in/],
     ['2025 Honda Civic', /235\/40R18.*60.5 \/ 61.6 in/],

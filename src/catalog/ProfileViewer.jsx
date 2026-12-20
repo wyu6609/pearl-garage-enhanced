@@ -115,7 +115,7 @@ export default function ProfileViewer({ car, makeModel = createCatalogModel, fro
           Nominal tires: {car.tires[0]}/{car.tires[1]}R{car.tires[2]}.
           {car.track ? ` Front/rear track: ${car.track.join(' / ')} in.` : ' Track spacing is estimated.'}
           {car.frontOverhang != null ? ` Front overhang: ${car.frontOverhang} in.` : ' Front/rear overhang split is approximate.'}
-          {car.wheelSource && <> <a href={car.wheelSource} target="_blank" rel="noreferrer">Tire size source</a></>}
+          {car.wheelSource && <> <a href={car.wheelSource} target="_blank" rel="noreferrer">Wheel and tire source</a></>}
         </p>
       )}
     </div>

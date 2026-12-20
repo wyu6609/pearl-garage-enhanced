@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { createCrvModel } from './crv-model.js'
-import { addFactoryWheels, INCH } from './factory-wheels.js'
+import { addFactoryWheels, INCH, wheelLayout } from './factory-wheels.js'
 import { shell, block } from './mesh-primitives.js'
 
 // Profiles are original shape studies. The shell is normalized to factory
@@ -47,13 +47,15 @@ export function createCatalogModel(car) {
   const light = new T.MeshStandardMaterial({ color: preset.lamp, emissive: 0x7199ba, emissiveIntensity: .48 })
   const red = new T.MeshStandardMaterial({ color: 0xb92035, emissive: 0xa70d1e, emissiveIntensity: .33 })
   const [roofBack, crownBack, crownFront, roofFront] = roof
-  shop.add(shell([
+  const exterior = shell([
     [-.5, clearance + .09, tail - .12, rear], [-.46, clearance, tail, side - .02],
     [-.34, clearance, tail + .04, .5], [-.18, clearance, .61, side],
     [.08, clearance, .61, side], [.24, clearance, hood + .04, .5],
     [.42, clearance, hood, side - .025], [.485, clearance + .04, hood - .05, nose + .015],
     [.5, clearance + .11, hood - .16, nose],
-  ], enamel, l, w, h))
+  ], enamel, l, w, h, { ...wheelLayout(car), squared: car.preview === 'rav4new', gap: car.type === 'SUV' ? .048 : .032 })
+  exterior.name = 'coachwork'
+  shop.add(exterior)
   shop.add(shell([
     [roofBack, tail - .01, tail + .07, rear * .87],
     [crownBack, .59, .97, side * .77],

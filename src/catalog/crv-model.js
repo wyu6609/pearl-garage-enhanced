@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { shell, block } from './mesh-primitives.js'
 
-import { addFactoryWheels, INCH } from './factory-wheels.js'
+import { addFactoryWheels, INCH, wheelLayout } from './factory-wheels.js'
 export { INCH } from './factory-wheels.js'
 
 // Original visualization, not an OEM mesh. The bounding envelope and wheelbase
@@ -15,11 +15,13 @@ export function createCrvModel(spec) {
   const alloy = new T.MeshStandardMaterial({ color: 0x6f7b84, metalness: .71, roughness: .28 })
   const bright = new T.MeshStandardMaterial({ color: 0xe3f5ff, emissive: 0x7297bc, emissiveIntensity: .42 })
   const red = new T.MeshStandardMaterial({ color: 0x951827, emissive: 0x6b0c18, emissiveIntensity: .35 })
-  group.add(shell([
+  const exterior = shell([
     [-.5, .19, .47, .35], [-.47, .15, .59, .46], [-.35, .16, .61, .50],
     [-.22, .15, .61, .495], [.13, .15, .62, .486], [.25, .16, .60, .50],
     [.42, .18, .54, .46], [.48, .22, .47, .39], [.498, .25, .45, .33],
-  ], paint, l, w, h))
+  ], paint, l, w, h, { ...wheelLayout(spec), gap: .047 })
+  exterior.name = 'coachwork'
+  group.add(exterior)
   group.add(shell([
     [-.425, .54, .66, .36], [-.365, .56, .82, .39],
     [-.27, .58, .96, .40], [-.19, .58, .973, .403],

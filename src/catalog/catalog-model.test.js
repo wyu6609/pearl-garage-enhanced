@@ -19,7 +19,7 @@ test('each factory profile fits its measured envelope', () => {
     assert.ok(Math.abs(bbox.min.y) < 1e-6, car.id + ' ground')
     const wheels = model.children.filter((part) => part.geometry.type === 'CylinderGeometry')
     assert.ok(Math.abs((Math.max(...wheels.map((part) => part.position.x)) - Math.min(...wheels.map((part) => part.position.x))) / INCH - car.wheelbase) < 0.001)
-    const positions = model.children[0].geometry.getAttribute('position').array
+    const positions = model.getObjectByName('coachwork').geometry.getAttribute('position').array
     bodyBuffers.add(JSON.stringify(Array.from(positions, (v) => v.toFixed(4))))
   }
   assert.equal(bodyBuffers.size, cars.filter((car) => car.preview !== 'pearl').length)
@@ -27,7 +27,7 @@ test('each factory profile fits its measured envelope', () => {
 
 test('factory wheels use nominal tire dimensions, published track and available overhang', () => {
   const expectedTrack = {
-    crv: [63.3, 63.9], crv27: [63.3, 63.9], civic: [60.5, 61.6],
+    rav4new: [62.8, 63.4], crv: [63.3, 63.9], crv27: [63.3, 63.9], civic: [60.5, 61.6],
     camry: [63, 63.7], prius: [61.5, 62.2], mustang: [62, 64.7],
   }
   const near = (got, want) => assert.ok(Math.abs(got - want) < 1e-5, `${got} != ${want}`)
@@ -53,5 +53,21 @@ test('factory wheels use nominal tire dimensions, published track and available 
       assert.equal(model.userData.wheelPlacement, 'estimated track')
     }
     if (car.preview === 'prius') near(car.length / 2 - Math.max(...tires.map(w => w.position.x)) / INCH, 38.3)
+  }
+})
+
+
+test('the exterior cutouts follow both tire centers without covering the upper sidewall', () => {
+  for (const car of cars.filter(({ preview }) => preview !== 'pearl')) {
+    const model = createCatalogModel(car)
+    const exterior = model.getObjectByName('coachwork').geometry.getAttribute('position')
+    const tires = model.children.filter(({ name, position }) => name === 'tire' && position.z > 0)
+    for (const tire of tires) {
+      const vertices = Array.from({ length: exterior.count }, (_, i) => i).filter((i) =>
+        Math.abs(exterior.getX(i) - tire.position.x) < 1e-5 && exterior.getZ(i) > car.width * INCH * .31)
+      assert.ok(vertices.length > 1, car.id)
+      const opening = Math.min(...vertices.map((i) => exterior.getY(i)))
+      assert.ok(opening > tire.position.y + tire.geometry.parameters.radiusTop, car.id + ' upper sidewall')
+    }
   }
 })

@@ -14,7 +14,7 @@ export const cars = [
     year: 2026, make: 'Toyota', model: 'RAV4', trim: 'Hybrid SE AWD', type: 'SUV',
     length: 181, width: 73, height: 66.7, wheelbase: 105.9, hp: 236,
     engine: '2.5 L four-cylinder hybrid', drive: 'AWD', mpg: 42, body: 'rav4new', preview: 'rav4new',
-    tires: [235, 60, 18], wheelSource: 'https://na.nokiantyres.com/tires/car-manufacturers/2026/toyota/rav4/hybrid-se-sport-utility/',
+    tires: [235, 60, 18], track: [62.8, 63.4], wheelSource: 'https://www.toyota.com/content/dam/toyotaowners/digital-owners-manual-v2/en/om0r032u/chapter/ch08se010401.html',
     source: 'https://engage.toyota.com/static/articles/2026_rav4_sales_consultant_guide/2026_RAV4_Sales_Consultant_Guide.pdf#page=4',
     economySource: 'https://www.fueleconomy.gov/feg/Find.do?action=sbs&id=50135',
   },
