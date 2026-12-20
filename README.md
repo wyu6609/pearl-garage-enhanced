@@ -1,14 +1,14 @@
-# Pearl Garage
+# Pearl Garage Enhanced
 
-[Open the dashboard](https://wyu6609.github.io/pearl-garage/)
+[Open the dashboard](https://wyu6609.github.io/pearl-garage-enhanced/)
 
 An interactive tribute to Pearl, a 2022 Toyota RAV4 Hybrid SE AWD, with real photos and a personal maintenance log. Built with React and Vite.
 
-The [service log](https://wyu6609.github.io/pearl-garage/#maintenance) supports search, filtering by service, shop and year, and sorting by any visible column. Select a row for the work performed, available charges and record notes. On phones, expand the row to see amounts.
+The [service log](https://wyu6609.github.io/pearl-garage-enhanced/#maintenance) supports search, filtering by service, shop and year, and sorting by any visible column. Select a row for the work performed, available charges and record notes. On phones, expand the row to see amounts.
 
 ## Develop and publish
 
-Run `npm ci` and `npm run dev` to develop locally. Use `npm run build` to regenerate the static site in `docs/`. Commit the updated source and the generated `docs/` files together. GitHub Pages serves the `/docs` folder on `main`.
+Run `npm ci` and `npm run dev` locally. GitHub Actions builds, tests and publishes a fresh Vite artifact from `main`; the legacy `docs/` snapshot is not the Pages publishing source.
 
 ## Records and privacy
 
@@ -22,64 +22,7 @@ The vehicle image was supplied by the owner. The app icon and workshop images ar
 
 ## Explore Pearl in 3D
 
-The intro draws from ten one-liners. With session storage available, consecutive refreshes in the same tab use different lines. As the title clears, the LED guides sweep outward from the grille and the projectors light up. The 1.9-second sequence leaves the saved Hybrid setting and audio untouched. Interacting with the viewer cancels the sequence. Reduced motion skips it.
-
-Use the **Cinematic mode** icon above Pearl to watch a slow exterior orbit. It fills the browser window on devices without native fullscreen. Tap or move the pointer to reveal pause and exit. Drag to pause and rotate, or use Space with the canvas focused. Escape or the exit icon restores the previous view, zoom and spin state. Cinematic mode starts paused with reduced motion enabled.
-
-The overview opens directly into the interactive 3D view. Pearl’s name, model and caption fade in and out whenever you load or refresh the overview. Switching sections skips the intro. Hover over the area above the car or tab to the info button to bring them back. Touchscreens keep the info button visible. Mileage and next service sit below the viewer. Tap the circular arrow beside the camera to toggle 360° rotation. Dragging, zooming or opening a detail view pauses it. A red ring highlights **Drive** every 4.5 seconds until the first interaction, unless reduced motion is on. The phone slider icon opens the extra controls. Open **Controls** for the lights, hybrid simulation, audio, panel and camera controls. On touchscreens, swipe horizontally to rotate. A vertical swipe scrolls the page in the default exterior view. Open **Controls** to tilt and pinch freely. Keyboard controls include the arrow keys, plus, minus and Home. Home or **Reset** closes the openings and restores the starting view.
-
-- Tap a door, the hood or the liftgate to move it, or choose **Open all**. The **Doors** menu has individual views for both rows. Choose a door again to close it.
-- Tap either front headlight or press **L** in the exterior view to inspect the bi-LED projector, stepped light guides and reflector facets. Drag to change the viewing angle or zoom to see the lens coating. Tap again or press **L** to return.
-- **Engine** opens the hood and centers the 2.5 L engine, inverter and orange high-voltage cables. **Trunk** raises the liftgate for a view of the cargo floor and seatbacks.
-- **Cabin** puts you behind the wheel. Pearl stays empty in Park, even with hybrid power on. Drag to look around. Tap the ignition beside the wheel to switch hybrid power on or off. The gauges show a small blue symbol only when **High beams** are on. The daytime running lights work without a dashboard icon. Use the toolbar to control the beams and **Sound**. **Exterior** returns to the outside without changing the openings or power state.
-- Look up in **Cabin** to see the single smoked moonroof. The rearview and door mirrors reflect the model using cached views that refresh after doors and the hatch move. Open the rear doors from the exterior to see the patterned fabric, front bolsters and blue stitching. Tap the shifter or press **C** to inspect the center console. Tap again or press **C** to return. The blue front struts are easiest to see from the side. Both black frames have a red TOYOTA wordmark. The plates use the generic New Jersey [MVC sample](https://www.nj.gov/mvc/vehicles/standplates.htm) lettering.
-- Select the information icon beside Pearl’s name for owner-supplied vehicle specifications. The 176 hp figure describes the gasoline engine alone. The weight class shows a rating range.
-
-Pearl’s custom Three.js model approximates the RAV4 Hybrid SE using photos and vehicle outlines. Gloss-black trim connects the smoked taillights and matches the door handles, badges, mirrors and two-level spoiler. The raised outer sections flank an inset center above the stop lamp. Both openings are modeled through the spoiler and move with the liftgate. The tinted windows lighten in the cabin view. The model also includes black wheels, a rear hitch and a yellow, orange and red grille badge on a gloss-black base. The interior dimensions and component placement are approximate. The renderer loads on the overview and falls back to the original vehicle photo when WebGL 2 is unavailable. The Three.js license is included in the public folder.
-
-### Bike rack
-
-Tap the bicycle beside the camera to watch the **Yakima RidgeBack 2** slide into Pearl’s 2-inch hitch. The arms unfold and two Trek road bikes settle into the cradles, facing opposite directions. Tap again to unload them. Drag during the sequence to take over the camera. Reduced motion skips the animation. The rack stays on for **Drive** and **Cinematic mode**. Opening the liftgate or resetting the view clears it. The rack and bikes are modeled from photo references, with approximate dimensions.
-
-### Drive
-
-Select **Drive** to watch the driver walk up, share a little roadside philosophy and climb into Pearl. Ten original one-liners play in shuffled order, with a deep British narrator and captions timed to each punchline. The camera follows Pearl onto a simulated stretch of I-80 West.
-
-Choose **Park** to slow down as the highway fades into the garage grid. The driver steps out, shuts the door and asks one of 20 shuffled existential questions, then waves and says “Cya!” before walking away. The camera stays outside throughout entry and exit and returns to your saved view after parking. **Skip** finishes either transition immediately. Reduced motion skips both sequences automatically.
-
-**Controls** includes a **Garage sounds** switch for footsteps, driver dialogue, door latches, the hood release and the electric liftgate. Listen for the liftgate motor winding down and the final powered latch as the trunk closes. Garage sounds are on by default. Turn them off before starting a trip to enter Drive silently. The parked hybrid control is independent.
-
-Once the driver is seated and the door closes, Pearl accelerates to 50 mph in 7.5 seconds. Try **Chase**, **Front**, **Cabin**, **Driver** or **Pedals**, then drag to look around. You can pause the simulation, expand it to fullscreen or choose **Park** to return to the previous garage view. With the canvas focused, Space pauses or resumes, Home restores the chase camera and Escape exits fullscreen or parks.
-
-**Cabin** looks down the road from the driver's seat. Turn up to 82° either way. Each mirror shows traffic from its own position. The left mirror covers the passing lane. The right mirror shows the shoulder until Pearl pulls left to pass. Tap a mirror to zoom in and tap again to face forward. With the canvas focused, press **L**, **M** or **R** for left, center or right, then repeat the key to return.
-
-**Driver** looks back at the driver from the dashboard. The stylized 3D figure is modeled in code with a cropped haircut, browline glasses and a black track jacket. There is no portrait file or photo texture. The hands turn with the wheel, and the elbows follow the grips as Pearl passes and merges. With motion enabled the driver blinks and checks the next lane.
-
-**Pedals** looks across the footwell. The right foot lets off the accelerator, moves to the brake and presses it in sync with deceleration and the brake lamps. It returns to the accelerator to regain speed. The two readings show simulated pedal travel. Both pedals release in Park.
-
-Drive runs only when selected. It pauses the parked hybrid cycle, mutes the idle audio and leaves the saved ignition, odometer and maintenance log untouched. The road is fictional. The scenery and traffic are generated locally when Drive first opens. The Camry XV80, 11th-generation Accord, sixth-generation CR-V and Focus Mk4 are original, simplified exterior models.
-
-Highway audio starts automatically as the road appears. Tap the **speaker** next to Pause to mute or unmute the current trip, including the joke and goodbye. The simulation mixes the existing four-cylinder recording with an electric motor tone, tire and wind noise, and the front and rear wheels crossing uneven pavement. Traffic sounds follow each passing car’s position and relative speed. Both interior cameras soften the outside noise. Pausing, covering the viewer or leaving the tab silences the drive. **Park** releases the audio.
-
-Pearl checks for a gap in the left lane, signals, passes a slower vehicle, then signals right and merges once clear. The front, mirror and rear indicators flash in sync with the gauge arrows and relay clicks. The timing depends on traffic. Occasional braking brightens all three rear lamps and dips the nose slightly before Pearl accelerates back to 50 mph. The high center lamp stays dimly lit between braking events to match the garage.
-
-The highway moves relative to Pearl. Repeating road textures, instanced foliage, shared vehicle geometry and a reusable traffic pool keep the scene bounded. Lane spacing and relative speeds control traffic. The driving is automatic. Run `node --test src/drive/trip.test.js src/model/driver.test.js src/model/bikeRack.test.js` to check spacing, indicators, braking, steering, hand placement, pedal travel, foot contact, head-turn limits, mirror alignment and pause behavior.
-
-### Lights and hybrid idle
-
-- **Hybrid** powers the front light guides, low beams and red rear running lights. The gray studio and faint half-meter floor grid stay at the same brightness through startup, shutdown and beam changes. **High beams** raises and brightens the projector beams while power is on. High beams reset on shutdown or returning to the overview. For this model, the center brake lamp under the spoiler glows with the taillights whenever Hybrid is on, including during Drive. The optical model approximates the Hybrid SE lighting shown in [Toyota’s 2022 RAV4 brochure](https://www.toyota.com/content/dam/toyota/brochures/pdf/2022/rav4_ebrochure.pdf#page=16).
-- **Hybrid** starts a silent simulation. Pearl starts in EV mode for 8 to 12 seconds, then runs the gasoline engine for 45 to 75 seconds to warm up. After that, Pearl alternates between 90 to 180 seconds of electric standby and 30 to 55 seconds of engine operation to recharge the battery. These intervals vary for the demo. Real engine operation depends on conditions such as temperature and battery charge. Both exhaust outlets release condensation while the engine runs. Reduced-motion mode disables body vibration.
-- **Sound** starts the simulation with audio or toggles sound during an active cycle. The hybrid simulation uses five small local audio clips. Hiding the page or leaving the overview stops the audio and pauses the simulation.
-
-The **Hybrid** button and the cabin ignition control the same power setting. This browser remembers it when you return to the overview or reload the page. Returning from another section resumes the same phase with its remaining time. Reloading with power on starts in quiet EV mode with the screens already lit. If browser storage is blocked, the setting lasts until you reload.
-
-The gauges, infotainment and climate displays wake on startup and go dark on shutdown. The simulated gauges and center screen distinguish engine operation from EV standby. The clock uses the viewing device’s local time. Reduced motion skips the initial title transition, rotation hint, automatic rotation and instrument startup fade.
-
-The 2.5 L idle simulation blends [CC0 Toyota Prius C recordings by buddhafish](public/audio/CREDITS.txt) with a synthesized inline-four rhythm around 1,110 rpm. The audio mix plays at a low level, with softened start and stop sounds. The tuning reference is the [RAV4 Hybrid warm inspection-mode range](https://estimateca.mymitchell.com/t3Portal/document/rm/RM3510U/xhtml/RM1000000020BFF.html?hashId=RM1000000020BFF&linkId=d1347e1621). Actual running speed varies. The viewer has no connection to the car or its remote controls.
-
-## Amounts
-
-For an approved service without a final payment receipt, the log labels the approved estimate separately and exports it as `approvedAmount`. Missing charges do not imply free service. The initial purchase entry retains the date and mileage only, with no purchase amount.
+Open **Car Library** and select Pearl’s card to rotate its stationary RAV4 model. Other cards have their own 3D previews, and only one viewer is active at a time. The Enhanced edition does not include the older Drive, Park, or highway sequence. The Overview retains mileage, vehicle details and service planning. If WebGL is unavailable, the library keeps the illustrated profile and factory specifications available.
 
 ### Verify a change
 

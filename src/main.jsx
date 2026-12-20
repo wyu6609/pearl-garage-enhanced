@@ -60,8 +60,6 @@ const modalTitles = {
 }
 function App() {
   const [section, setSection] = useState(readRoute)
-  // Only a full page load on Overview should start the intro.
-  const [showIntro, setShowIntro] = useState(section === 'overview')
   const [loaded] = useState(() => ({
     odo: inspectStored('odo', { miles: BASE_ODO, date: BASE_DATE, annual: ANNUAL_MILES }),
     custom: inspectStored('custom', []),
@@ -80,7 +78,6 @@ function App() {
   useEffect(() => {
     const onHash = () => {
       const next = readRoute()
-      if (next !== 'overview') setShowIntro(false)
       setSection(next)
       close()
       window.scrollTo(0, 0)
@@ -194,7 +191,7 @@ function App() {
           </div>
         )}
         {section === 'overview' && (
-          <Overview showIntro={showIntro} covered={!!modal} plan={plan} odo={odo} open={open} edit={edit} />
+          <Overview plan={plan} odo={odo} open={open} edit={edit} />
         )}
         {section === 'maintenance' && (
           <ServiceLog

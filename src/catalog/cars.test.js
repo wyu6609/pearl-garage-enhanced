@@ -22,5 +22,5 @@ test('all profiles use published length, height and axle separation in the same 
     assert.ok(car.wheelbase < car.length)
     assert.equal(new URL(car.source).protocol, 'https:')
   }
-  assert.equal(cars.filter((car) => car.demo).length, 1)
+  assert.equal(cars.filter((car) => car.preview === 'pearl').length, 1)
 })

@@ -5,10 +5,10 @@ import { cars } from './cars.js'
 import { createCatalogModel } from './catalog-model.js'
 import { INCH } from './crv-model.js'
 
-test('every catalog entry has a model or the Pearl simulator; each preview fits its measured envelope', () => {
+test('each factory profile fits its measured envelope', () => {
   const bodyBuffers = new Set()
   for (const car of cars) {
-    if (car.demo) continue
+    if (car.preview === 'pearl') continue
     assert.ok(car.preview, car.id)
     const model = createCatalogModel(car)
     const bbox = new Box3().setFromObject(model)
@@ -22,5 +22,5 @@ test('every catalog entry has a model or the Pearl simulator; each preview fits 
     const positions = model.children[0].geometry.getAttribute('position').array
     bodyBuffers.add(JSON.stringify(Array.from(positions, (v) => v.toFixed(4))))
   }
-  assert.equal(bodyBuffers.size, cars.filter((car) => !car.demo).length)
+  assert.equal(bodyBuffers.size, cars.filter((car) => car.preview !== 'pearl').length)
 })

@@ -1,36 +1,22 @@
-import React, { useEffect, useState } from 'react'
+import React from 'react'
 import { CalendarDays, Check, ChevronRight, Gauge, Pencil } from 'lucide-react'
 import { date, fmt, Photo, Facts, Disclosure } from './ui'
 import { INTERVAL } from './data'
-import { PearlViewer } from './PearlViewer'
 
-export function Overview({ plan, odo, edit, open, covered, showIntro }) {
+export function Overview({ plan, odo, edit, open }) {
   const { target, remaining, estimated, progress } = plan
-  const [intro, setIntro] = useState(
-    () => showIntro && !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-  )
-  useEffect(() => {
-    if (!intro) return
-    // A change in motion preference also dismisses an intro already in progress.
-    const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const dismiss = () => setIntro(false)
-    motion.addEventListener('change', dismiss)
-    const done = setTimeout(dismiss, 3000)
-    return () => {
-      clearTimeout(done)
-      motion.removeEventListener('change', dismiss)
-    }
-  }, [intro])
-  const skip = intro ? () => setIntro(false) : undefined
   return (
-    <section
-      className="overview"
-      data-intro={intro}
-      onPointerDownCapture={skip}
-      onFocusCapture={skip}
-    >
-      <div className="showroom">
-        <PearlViewer intro={intro} covered={covered} onDetails={() => open('vehicle')} />
+    <section className="overview" aria-labelledby="pearl-overview-heading">
+      <div className="pearl-overview-hero">
+        <div>
+          <h1 id="pearl-overview-heading">Pearl</h1>
+          <p>2022 Toyota RAV4 Hybrid SE AWD</p>
+          <div className="pearl-overview-actions">
+            <a className="primary" href="#library">Open Car Library</a>
+            <button className="secondary" type="button" onClick={() => open('vehicle')}>Vehicle details</button>
+          </div>
+        </div>
+        <Photo name="pearl" alt="Pearl, a white Toyota RAV4 Hybrid SE" />
       </div>
       <div className="garage-summary">
         <button

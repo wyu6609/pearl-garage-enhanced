@@ -1739,3 +1739,22 @@ dialog:has(.vehicle-specs) .sheet-heading {
 #main-content:focus {
   outline: none;
 }
+
+.pearl-overview-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: clamp(20px, 5vw, 70px);
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: clamp(30px, 6vw, 75px) var(--side);
+  background: #f7f8fa;
+  text-align: left;
+}
+.pearl-overview-hero h1 { margin: 0; font-size: clamp(2.5rem, 6vw, 5rem); }
+.pearl-overview-hero p { margin-bottom: 22px; color: var(--muted); }
+.pearl-overview-hero img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 18px; }
+.pearl-overview-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+@media (max-width: 720px) {
+  .pearl-overview-hero { grid-template-columns: minmax(0, 1fr); }
+}

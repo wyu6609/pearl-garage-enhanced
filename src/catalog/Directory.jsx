@@ -1,4 +1,4 @@
-import React, { lazy, Suspense, useState } from 'react'
+import React, { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { ArrowUpRight, Search, ScanLine } from 'lucide-react'
 import { cars, carName, filterCars, GROUND, START, sideProfile } from './cars'
 import { compareValues, toggleCompare } from './compare'
@@ -6,6 +6,7 @@ import { Modal } from '../ui'
 import './catalog.css'
 
 const ProfileViewer = lazy(() => import('./ProfileViewer'))
+const PearlModelViewer = lazy(() => import('./PearlModelViewer'))
 
 class PreviewBoundary extends React.Component {
   constructor(props) {
@@ -57,20 +58,39 @@ function Profile({ car }) {
   )
 }
 
+function InlinePreview({ car, id }) {
+  const panel = useRef(null)
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      const element = panel.current
+      if (!element) return
+      const nav = document.querySelector('header nav')
+      const bottom = nav && getComputedStyle(nav).position === 'fixed' ? nav.getBoundingClientRect().top : window.innerHeight
+      const { top, bottom: panelBottom } = element.getBoundingClientRect()
+      if (top < 16 || panelBottom > bottom - 12) element.scrollIntoView({ block: 'center' })
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [])
+  return (
+    <div className="catalog-inline-preview" id={id} ref={panel}>
+      <PreviewBoundary>
+        <Suspense fallback={<div className="catalog-3d-stage catalog-loading" role="status">Loading the 3D preview…</div>}>
+          {car.preview === 'pearl' ? <PearlModelViewer car={car} /> : <ProfileViewer car={car} />}
+        </Suspense>
+      </PreviewBoundary>
+    </div>
+  )
+}
+
 function CarCard({ car, previewOpen, togglePreview, selected, comparisonFull, changeSelection }) {
   const name = carName(car)
   const hasPreview = Boolean(car.preview)
   const previewId = car.id + '-preview'
   return (
     <article className="catalog-card" aria-label={name}>
-      {car.demo ? (
-        <a className="catalog-art catalog-art-link" href={car.demo} aria-label={`Open the ${name} 3D simulator`}>
-          <span className="catalog-chip">Interactive 3D</span>
-          <Profile car={car} />
-        </a>
-      ) : hasPreview ? (
+      {hasPreview ? (
         <button className="catalog-art catalog-art-link" type="button" aria-label={`${previewOpen ? 'Close' : 'Open'} ${name} 3D preview`} aria-expanded={previewOpen} aria-controls={previewOpen ? previewId : undefined} onClick={togglePreview}>
-          <span className="catalog-chip">Dimensioned 3D preview</span>
+          <span className="catalog-chip">{car.preview === 'pearl' ? 'Custom 3D model' : 'Dimensioned 3D preview'}</span>
           <Profile car={car} />
         </button>
       ) : (
@@ -79,6 +99,7 @@ function CarCard({ car, previewOpen, togglePreview, selected, comparisonFull, ch
           <Profile car={car} />
         </div>
       )}
+      {previewOpen && <InlinePreview car={car} id={previewId} />}
       <div className="catalog-card-content">
         <p className="catalog-trim">{car.type} · {car.trim}</p>
         <h2>{name}</h2>
@@ -100,7 +121,6 @@ function CarCard({ car, previewOpen, togglePreview, selected, comparisonFull, ch
             aria-pressed={selected} disabled={comparisonFull && !selected} onClick={changeSelection}>
             {selected ? 'In comparison' : 'Compare'}
           </button>
-          {car.demo && <a className="primary" href={car.demo}>Open Pearl simulation</a>}
           {hasPreview && (
             <button className="secondary" type="button" aria-expanded={previewOpen} aria-controls={previewOpen ? previewId : undefined} onClick={togglePreview}>
               {previewOpen ? 'Close 3D preview' : `View ${car.model} in 3D`}
@@ -110,15 +130,6 @@ function CarCard({ car, previewOpen, togglePreview, selected, comparisonFull, ch
             Factory specs <ArrowUpRight size={15} aria-hidden="true" />
           </a>
         </div>
-        {previewOpen && (
-          <div id={previewId}>
-            <PreviewBoundary>
-              <Suspense fallback={<p role="status">Loading the 3D preview…</p>}>
-                <ProfileViewer car={car} />
-              </Suspense>
-            </PreviewBoundary>
-          </div>
-        )}
       </div>
     </article>
   )
@@ -153,7 +164,7 @@ export function Directory() {
       <div className="catalog-intro">
         <p className="catalog-kicker"><ScanLine size={16} aria-hidden="true" /> PEARL GARAGE · VEHICLE INDEX</p>
         <h1 id="catalog-heading">Car Library</h1>
-        <p>Explore popular cars by model and trim. Compare their proportions, then take Pearl out for a drive.</p>
+        <p>Explore popular cars by model and trim. Select a car to rotate its 3D model or compare factory specifications.</p>
       </div>
       <div className="catalog-toolbar">
         <label className="search">

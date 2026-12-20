@@ -4,7 +4,7 @@ export const cars = [
     year: 2022, make: 'Toyota', model: 'RAV4', trim: 'Hybrid SE AWD', type: 'SUV',
     length: 180.9, width: 73, height: 67, wheelbase: 105.9, hp: 219,
     engine: '2.5 L four-cylinder hybrid', drive: 'AWD', mpg: 40,
-    body: 'rav4', demo: '#overview',
+    body: 'rav4', preview: 'pearl',
     source: 'https://www.toyota.com/content/dam/toyota/brochures/pdf/2022/rav4_ebrochure.pdf#page=26',
   },
   {

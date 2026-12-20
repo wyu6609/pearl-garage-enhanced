@@ -96,7 +96,7 @@ test('keyboard users can bypass navigation without changing the current section'
   await expect(page.getByRole('heading', { name: 'Service log' })).toBeVisible()
 })
 
-test('Car Library filters sourced profiles and opens the existing Pearl simulation', async ({ page }) => {
+test('Car Library filters sourced profiles and opens the stationary Pearl model', async ({ page }) => {
   await page.goto('/#library')
   await expect(page.getByRole('heading', { name: 'Car Library' })).toBeVisible()
   await expect(page.getByRole('status')).toHaveText('8 cars')
@@ -106,14 +106,16 @@ test('Car Library filters sourced profiles and opens the existing Pearl simulati
   await expect(page.getByRole('status')).toHaveText('1 car')
   await expect(page.getByRole('article', { name: '2025 Honda CR-V' })).toContainText('106.3 in')
   await expect(page.getByRole('link', { name: 'Factory specs for 2025 Honda CR-V' })).toHaveAttribute('href', /^https:\/\/hondanews\.com\//)
-  await expect(page.getByRole('link', { name: 'Open Pearl simulation' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Open 2022 Toyota RAV4 3D preview' })).toHaveCount(0)
   await page.getByRole('searchbox', { name: 'Search cars' }).fill('missing')
   await expect(page.getByText('No cars match those filters.')).toBeVisible()
   await page.getByRole('button', { name: 'Clear search and filters' }).click()
   await expect(page.getByRole('status')).toHaveText('8 cars')
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => window.innerWidth))
-  await page.getByRole('link', { name: 'Open Pearl simulation' }).click()
-  await expect(page).toHaveURL(/#overview$/)
+  await page.getByRole('button', { name: 'Open 2022 Toyota RAV4 3D preview' }).click()
+  await expect(page.getByText(/Pearl’s original 3D reconstruction/)).toBeVisible()
+  await expect(page.getByRole('button', { name: /^(Drive|Park)$/ })).toHaveCount(0)
+  await expect(page).toHaveURL(/#library$/)
 })
 
 test('CR-V preview discloses approximate styling and closes without losing the catalog', async ({ page }) => {
@@ -162,14 +164,13 @@ test('make, dependent model, and year filters can isolate the exact trim year', 
   await expect(page.getByRole('combobox', { name: 'Model', exact: true })).toHaveValue('')
   await expect(page.getByRole('status')).toHaveText('0 cars')
   await page.getByRole('button', { name: 'Clear search and filters' }).click()
-  await page.getByRole('link', { name: 'Open the 2022 Toyota RAV4 3D simulator' }).click()
-  await expect(page).toHaveURL(/#overview$/)
+  await page.getByRole('button', { name: 'Open 2022 Toyota RAV4 3D preview' }).click()
+  await expect(page.getByText(/Pearl’s original 3D reconstruction/)).toBeVisible()
 })
 
 test('every car has a clickable preview and only one WebGL viewer stays open', async ({ page }) => {
   await page.goto('/#library')
-  await expect(page.getByRole('button', { name: /^Open .* 3D preview$/ })).toHaveCount(7)
-  await expect(page.getByRole('link', { name: 'Open the 2022 Toyota RAV4 3D simulator' })).toBeVisible()
+  await expect(page.getByRole('button', { name: /^Open .* 3D preview$/ })).toHaveCount(8)
   const prius = page.getByRole('article', { name: '2024 Toyota Prius' })
   await prius.getByRole('button', { name: 'Open 2024 Toyota Prius 3D preview' }).click()
   await expect(prius.getByText(/styling and axle offsets are approximate/)).toBeVisible()
@@ -193,4 +194,17 @@ test('compare keeps model-year selections across filters and provides verified s
   await dialog.getByRole('button', { name: 'Close' }).click()
   await expect(dialog).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Compare 2026 Toyota RAV4' })).toHaveAttribute('aria-pressed', 'true')
+})
+
+test('Overview keeps service tools and does not load the old driving feature', async ({ page, request }) => {
+  await page.goto('/#overview')
+  await expect(page.getByRole('heading', { name: 'Pearl', exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Vehicle details' })).toBeVisible()
+  await expect(page.getByRole('button', { name: /Update mileage/ })).toBeVisible()
+  await expect(page.locator('canvas')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: /^(Drive|Park)$/ })).toHaveCount(0)
+  const oldAudio = await request.get('/audio/idle.mp3')
+  expect(oldAudio.headers()['content-type'] || '').not.toContain('audio')
+  await page.getByRole('link', { name: 'Open Car Library' }).click()
+  await expect(page.getByRole('heading', { name: 'Car Library' })).toBeVisible()
 })
