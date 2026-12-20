@@ -3,11 +3,13 @@ import * as T from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { createCatalogModel } from './catalog-model'
 import { carName } from './cars'
+import { defaultViewpoint, viewpointPosition, viewpoints } from './viewpoints.js'
 
 export default function ProfileViewer({ car, makeModel = createCatalogModel, frontAxis = 1, description }) {
   const mount = useRef(null)
   const commands = useRef(null)
   const [failed, fail] = useState(false)
+  const [visiblePreset, setVisiblePreset] = useState(defaultViewpoint)
 
   useEffect(() => {
     const host = mount.current
@@ -33,7 +35,7 @@ export default function ProfileViewer({ car, makeModel = createCatalogModel, fro
     renderer.domElement.setAttribute('aria-hidden', 'true')
     host.appendChild(renderer.domElement)
     const camera = new T.PerspectiveCamera(34, 1, .03, 80)
-    camera.position.set(frontAxis * 4.6, 2.8, 5.5)
+    camera.position.set(...viewpointPosition(defaultViewpoint, frontAxis))
     const controls = new OrbitControls(camera, renderer.domElement)
     controls.target.set(0, .78, 0)
     controls.minDistance = 5.5
@@ -41,7 +43,6 @@ export default function ProfileViewer({ car, makeModel = createCatalogModel, fro
     controls.maxPolarAngle = Math.PI / 2 - .025
     controls.enablePan = false
     controls.update()
-    controls.saveState()
     const render = () => renderer.render(scene, camera)
     const lamp = new T.DirectionalLight(0xddefff, 2.7)
     lamp.position.set(frontAxis * 5, 7, 4)
@@ -60,22 +61,34 @@ export default function ProfileViewer({ car, makeModel = createCatalogModel, fro
     const observer = new ResizeObserver(resize)
     observer.observe(host)
     controls.addEventListener('change', render)
+    const clearPreset = () => setVisiblePreset(null)
+    controls.addEventListener('start', clearPreset)
     const lost = (event) => { event.preventDefault(); fail(true) }
     const restored = () => { fail(false); resize() }
     renderer.domElement.addEventListener('webglcontextlost', lost)
     renderer.domElement.addEventListener('webglcontextrestored', restored)
     const turn = (radians) => {
+      clearPreset()
       const offset = camera.position.clone().sub(controls.target)
       offset.applyAxisAngle(camera.up, radians)
       camera.position.copy(controls.target).add(offset)
       controls.update()
     }
-    commands.current = { left: () => turn(.32), right: () => turn(-.32), reset: () => controls.reset() }
+    const usePreset = (preset) => {
+      // Programmatic views share the same framing for every model. They move only
+      // the camera and do not animate, mutate or replace the vehicle.
+      camera.position.set(...viewpointPosition(preset, frontAxis))
+      controls.update()
+      render()
+      setVisiblePreset(preset)
+    }
+    commands.current = { left: () => turn(.32), right: () => turn(-.32), preset: usePreset, reset: () => usePreset(defaultViewpoint) }
     resize()
     return () => {
       commands.current = null
       observer.disconnect()
       controls.removeEventListener('change', render)
+      controls.removeEventListener('start', clearPreset)
       controls.dispose()
       renderer.domElement.removeEventListener('webglcontextlost', lost)
       renderer.domElement.removeEventListener('webglcontextrestored', restored)
@@ -103,11 +116,19 @@ export default function ProfileViewer({ car, makeModel = createCatalogModel, fro
       {failed ? (
         <p role="status">3D graphics aren’t available in this browser. The scaled profile and factory specs still work.</p>
       ) : (
-        <div className="catalog-3d-controls">
-          <button type="button" className="secondary" onClick={() => commands.current?.left()}>Rotate left</button>
-          <button type="button" className="secondary" onClick={() => commands.current?.right()}>Rotate right</button>
-          <button type="button" className="text-link" onClick={() => commands.current?.reset()}>Reset view</button>
-        </div>
+        <>
+          <div className="catalog-3d-controls catalog-3d-presets" role="group" aria-label="Preset viewing angles">
+            {viewpoints.map(({ id, label }) => (
+              <button type="button" key={id} className="secondary" aria-pressed={visiblePreset === id}
+                onClick={() => commands.current?.preset(id)}>{label}</button>
+            ))}
+          </div>
+          <div className="catalog-3d-controls" role="group" aria-label="Manual rotation">
+            <button type="button" className="secondary" onClick={() => commands.current?.left()}>Rotate left</button>
+            <button type="button" className="secondary" onClick={() => commands.current?.right()}>Rotate right</button>
+            <button type="button" className="text-link" onClick={() => commands.current?.reset()}>Reset view</button>
+          </div>
+        </>
       )}
       <p>{description ?? 'Original 3D illustration using published body dimensions and wheelbase. Body details are approximations, not a factory scan.'}</p>
       {!description && (

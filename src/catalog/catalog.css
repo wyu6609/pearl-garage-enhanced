@@ -37,6 +37,8 @@
 .catalog-3d-stage canvas { display: block; width: 100%; height: 100%; }
 .catalog-3d-controls { display: flex; flex-wrap: wrap; gap: 5px 8px; margin-top: 9px; }
 .catalog-3d-controls button { font-size: .72rem; padding-inline: 9px; }
+.catalog-3d-presets button { min-height: 38px; }
+.catalog-3d-presets button[aria-pressed="true"] { color: #f2f7ff; background: #294461; border-color: #6a91b6; }
 .catalog-3d p { color: var(--muted); line-height: 1.42; font-size: .78rem; }
 
 .catalog-art-link { display: block; position: relative; width: 100%; text-decoration: none; cursor: pointer; }
