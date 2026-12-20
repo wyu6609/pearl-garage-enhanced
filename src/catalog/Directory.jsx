@@ -1,6 +1,8 @@
 import React, { lazy, Suspense, useState } from 'react'
 import { ArrowUpRight, Search, ScanLine } from 'lucide-react'
 import { cars, carName, filterCars, GROUND, START, sideProfile } from './cars'
+import { compareValues, toggleCompare } from './compare'
+import { Modal } from '../ui'
 import './catalog.css'
 
 const ProfileViewer = lazy(() => import('./ProfileViewer'))
@@ -55,7 +57,7 @@ function Profile({ car }) {
   )
 }
 
-function CarCard({ car, previewOpen, togglePreview }) {
+function CarCard({ car, previewOpen, togglePreview, selected, comparisonFull, changeSelection }) {
   const name = carName(car)
   const hasPreview = Boolean(car.preview)
   const previewId = car.id + '-preview'
@@ -94,6 +96,10 @@ function CarCard({ car, previewOpen, togglePreview }) {
           {car.economySource && <a className="text-link" href={car.economySource} target="_blank" rel="noreferrer">EPA fuel-economy record</a>}
         </details>
         <div className="catalog-links">
+          <button className="catalog-compare-button secondary" type="button" aria-label={`Compare ${name}`}
+            aria-pressed={selected} disabled={comparisonFull && !selected} onClick={changeSelection}>
+            {selected ? 'In comparison' : 'Compare'}
+          </button>
           {car.demo && <a className="primary" href={car.demo}>Open Pearl simulation</a>}
           {hasPreview && (
             <button className="secondary" type="button" aria-expanded={previewOpen} aria-controls={previewOpen ? previewId : undefined} onClick={togglePreview}>
@@ -121,6 +127,9 @@ function CarCard({ car, previewOpen, togglePreview }) {
 export function Directory() {
   const [query, search] = useState('')
   const [previewId, setPreview] = useState(null)
+  const [selected, setSelected] = useState([])
+  const [comparing, showComparison] = useState(false)
+  const comparedCars = selected.map((id) => cars.find((car) => car.id === id))
   const [filters, setFilters] = useState({ make: '', model: '', year: '', type: '' })
   const matches = filterCars(query, filters)
   const values = (key, list = cars) => [...new Set(list.map((car) => car[key]))].sort()
@@ -173,7 +182,9 @@ export function Directory() {
         <div className="catalog-grid">
           {matches.map((car) => (
             <CarCard key={car.id} car={car} previewOpen={previewId === car.id}
-              togglePreview={() => setPreview((current) => current === car.id ? null : car.id)} />
+              togglePreview={() => setPreview((current) => current === car.id ? null : car.id)}
+              selected={selected.includes(car.id)} comparisonFull={selected.length === 2}
+              changeSelection={() => setSelected((ids) => toggleCompare(ids, car.id))} />
           ))}
         </div>
       ) : (
@@ -181,6 +192,40 @@ export function Directory() {
           <p>No cars match those filters.</p>
           <button className="text-link" type="button" onClick={reset}>Clear search and filters</button>
         </div>
+      )}
+      {selected.length > 0 && (
+        <div className="catalog-compare-tray">
+          <div aria-live="polite">
+            <strong>{selected.length === 1 ? 'Choose one more car' : 'Ready to compare'}</strong>
+            <span>{comparedCars.map(carName).join(' vs. ')}</span>
+          </div>
+          <button type="button" className="text-link" onClick={() => setSelected([])}>Clear</button>
+          <button type="button" className="primary" disabled={selected.length !== 2} onClick={() => showComparison(true)}>Compare selected</button>
+        </div>
+      )}
+      {comparing && comparedCars.length === 2 && (
+        <Modal className="catalog-compare-dialog" title="Compare cars" close={() => showComparison(false)}>
+          <p className="muted">U.S. factory specifications. Difference is the second car minus the first.</p>
+          <table className="catalog-compare-table">
+            <thead>
+              <tr>
+                <th scope="col">Spec</th>
+                {comparedCars.map((car) => <th scope="col" key={car.id}>{carName(car)}<small>{car.trim}</small></th>)}
+                <th scope="col">Difference</th>
+              </tr>
+            </thead>
+            <tbody>
+              {compareValues(...comparedCars).map(({ key, label, first, second, difference }) => (
+                <tr key={key}>
+                  <th scope="row">{label}</th><td>{first}</td><td>{second}</td><td>{difference}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <div className="catalog-comparison-sources">
+            {comparedCars.map((car) => <a className="text-link" key={car.id} href={car.source} target="_blank" rel="noreferrer">{car.year} {car.model} factory specs</a>)}
+          </div>
+        </Modal>
       )}
     </section>
   )

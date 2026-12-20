@@ -179,3 +179,18 @@ test('every car has a clickable preview and only one WebGL viewer stays open', a
   await expect(prius.getByText(/styling and axle offsets are approximate/)).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Close 3D preview', exact: true })).toHaveCount(1)
 })
+
+test('compare keeps model-year selections across filters and provides verified spec differences', async ({ page }) => {
+  await page.goto('/#library')
+  await page.getByRole('button', { name: 'Compare 2022 Toyota RAV4' }).click()
+  await expect(page.getByRole('button', { name: 'Compare selected' })).toBeDisabled()
+  await page.getByRole('combobox', { name: 'Model year' }).selectOption('2026')
+  await page.getByRole('button', { name: 'Compare 2026 Toyota RAV4' }).click()
+  await page.getByRole('button', { name: 'Compare selected' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Compare cars' })
+  await expect(dialog.getByRole('row', { name: /Power/ })).toContainText('+17 hp')
+  await expect(dialog.getByRole('row', { name: /EPA combined/ })).toContainText('+2 mpg')
+  await dialog.getByRole('button', { name: 'Close' }).click()
+  await expect(dialog).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Compare 2026 Toyota RAV4' })).toHaveAttribute('aria-pressed', 'true')
+})
