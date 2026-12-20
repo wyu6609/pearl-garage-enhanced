@@ -80,3 +80,12 @@ The 2.5 L idle simulation blends [CC0 Toyota Prius C recordings by buddhafish](p
 ## Amounts
 
 For an approved service without a final payment receipt, the log labels the approved estimate separately and exports it as `approvedAmount`. Missing charges do not imply free service. The initial purchase entry retains the date and mileage only, with no purchase amount.
+
+### Verify a change
+
+Use Node 24 and run `npm ci`, then `npm test` for the fast simulation tests.
+For the production-build browser checks, install Chromium with
+`npx playwright install --with-deps chromium` and run `npm run test:e2e`.
+The browser suite runs desktop and touch-sized Chromium against an isolated
+build, checks the dashboard routes, and exercises save, reload, export, and
+removal with synthetic data. It does not publish the app or alter `docs/`.

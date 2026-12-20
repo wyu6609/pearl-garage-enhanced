@@ -1,0 +1,50 @@
+import { test, expect } from '@playwright/test'
+
+test('all dashboard routes render from the production build', async ({ page }) => {
+  const errors = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  await page.goto('/#maintenance')
+  for (const route of ['maintenance', 'health', 'recall', 'overview']) {
+    const link = page.locator(`nav a[href="#${route}"]`)
+    await link.click()
+    await expect(link).toHaveAttribute('aria-current', 'page')
+    await expect(page.locator('main h1').first()).toBeVisible()
+  }
+  expect(errors).toEqual([])
+})
+
+test('personal log survives reload, exports, and removes without touching built-in entries', async ({ page }) => {
+  const title = 'Synthetic fixture oil change'
+  await page.goto('/#maintenance')
+  await page.getByRole('button', { name: 'Log service' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Log service' })
+  await dialog.getByLabel('Service title').fill(title)
+  await dialog.getByLabel('Shop or dealership').fill('Fixture Garage')
+  await dialog.getByLabel('Cost ($)').fill('42.50')
+  await dialog.getByLabel('Work completed').fill('Synthetic note only')
+  await dialog.getByRole('button', { name: 'Save record' }).click()
+  await expect(page.locator('.toast')).toContainText('Service saved')
+  await page.reload()
+  const search = page.getByRole('searchbox', { name: 'Search records' })
+  await search.fill(title)
+  const record = page.getByRole('button', { name: title })
+  await record.click()
+  await expect(page.getByText('Synthetic note only', { exact: true })).toBeVisible()
+  const downloaded = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Export log' }).click()
+  const download = await downloaded
+  expect(download.suggestedFilename()).toBe('pearl-maintenance.json')
+  const chunks = []
+  for await (const chunk of await download.createReadStream()) chunks.push(chunk)
+  const exported = JSON.parse(Buffer.concat(chunks).toString('utf8'))
+  expect(exported.records).toEqual(expect.arrayContaining([
+    expect.objectContaining({ title, amount: 42.5, custom: true }),
+  ]))
+  await page.getByRole('button', { name: 'Remove personal entry' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Remove entry' }).click()
+  await expect(page.locator('.toast')).toContainText('Personal entry removed')
+  await expect(record).toHaveCount(0)
+  await page.reload()
+  await expect(record).toHaveCount(0)
+  await expect(page.getByRole('row').nth(1)).toBeVisible()
+})
