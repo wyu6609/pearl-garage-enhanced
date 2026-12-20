@@ -4,9 +4,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { createCatalogModel } from './catalog-model'
 import { carName } from './cars'
 
-const standardDescription = 'Original 3D illustration. Exterior envelope and wheelbase match the published dimensions; styling and axle offsets are approximate.'
-
-export default function ProfileViewer({ car, makeModel = createCatalogModel, frontAxis = 1, description = standardDescription }) {
+export default function ProfileViewer({ car, makeModel = createCatalogModel, frontAxis = 1, description }) {
   const mount = useRef(null)
   const commands = useRef(null)
   const [failed, fail] = useState(false)
@@ -111,7 +109,15 @@ export default function ProfileViewer({ car, makeModel = createCatalogModel, fro
           <button type="button" className="text-link" onClick={() => commands.current?.reset()}>Reset view</button>
         </div>
       )}
-      <p>{description}</p>
+      <p>{description ?? 'Original 3D illustration using published body dimensions and wheelbase. Body details are approximations, not a factory scan.'}</p>
+      {!description && (
+        <p className="muted">
+          Nominal tires: {car.tires[0]}/{car.tires[1]}R{car.tires[2]}.
+          {car.track ? ` Front/rear track: ${car.track.join(' / ')} in.` : ' Track spacing is estimated.'}
+          {car.frontOverhang != null ? ` Front overhang: ${car.frontOverhang} in.` : ' Front/rear overhang split is approximate.'}
+          {car.wheelSource && <> <a href={car.wheelSource} target="_blank" rel="noreferrer">Tire size source</a></>}
+        </p>
+      )}
     </div>
   )
 }

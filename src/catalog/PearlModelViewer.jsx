@@ -17,7 +17,7 @@ export default function PearlModelViewer({ car }) {
       car={car}
       makeModel={createStationaryPearl}
       frontAxis={-1}
-      description="Pearl’s original 3D reconstruction, including its custom exterior. Shape and proportions are illustrative; factory dimensions are listed separately."
+      description="Pearl’s original 3D reconstruction, including its custom exterior. The axle spacing is modeled at 105.9 in. The customized body and tire tread are illustrative; factory dimensions are listed separately."
     />
   )
 }

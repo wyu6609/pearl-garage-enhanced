@@ -24,6 +24,8 @@ The vehicle image was supplied by the owner. The app icon and workshop images ar
 
 Open **Car Library** and select Pearl’s card to rotate its stationary RAV4 model. Other cards have their own 3D previews, and only one viewer is active at a time. The Enhanced edition does not include the older Drive, Park, or highway sequence. The Overview retains mileage, vehicle details and service planning. If WebGL is unavailable, the library keeps the illustrated profile and factory specifications available.
 
+Factory-sized previews use documented tire and rim sizes, and factory track spacing where verified. The Prius also uses its documented front overhang; cars with unverified overhangs use an illustrative axle offset. The 2022 Pearl is a separate customized reconstruction with a factory-length wheelbase. Bodywork and finish are original approximations; none are manufacturer CAD or scans.
+
 ### Verify a change
 
 Use Node 24 and run `npm ci`, then `npm test` for the fast simulation tests.

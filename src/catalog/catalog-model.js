@@ -1,5 +1,6 @@
 import * as T from 'three'
-import { createCrvModel, INCH } from './crv-model.js'
+import { createCrvModel } from './crv-model.js'
+import { addFactoryWheels, INCH } from './factory-wheels.js'
 import { shell, block } from './mesh-primitives.js'
 
 // Profiles are original shape studies. The shell is normalized to factory
@@ -7,27 +8,27 @@ import { shell, block } from './mesh-primitives.js'
 const styles = {
   rav4new: {
     color: 0xa5bb7e, hood: .57, tail: .60, roof: [-.31, -.21, .055, .205],
-    side: .49, nose: .38, rear: .41, clearance: .16, tire: [225, 60, 18], lamp: 0xe6f6ff,
+    side: .49, nose: .38, rear: .41, clearance: .16, lamp: 0xe6f6ff,
   },
   crv27: {
     color: 0xadbeca, hood: .59, tail: .58, roof: [-.42, -.27, .065, .24],
-    side: .49, nose: .39, rear: .42, clearance: .15, tire: [235, 60, 18], lamp: 0xe9f8ff,
+    side: .49, nose: .39, rear: .42, clearance: .15, lamp: 0xe9f8ff,
   },
   civic: {
     color: 0xbe5b53, hood: .53, tail: .49, roof: [-.31, -.18, .07, .27],
-    side: .48, nose: .39, rear: .42, clearance: .115, tire: [235, 40, 18], lamp: 0xe1f3ff,
+    side: .48, nose: .39, rear: .42, clearance: .115, lamp: 0xe1f3ff,
   },
   camry: {
     color: 0xd5d6dc, hood: .54, tail: .52, roof: [-.28, -.16, .06, .24],
-    side: .49, nose: .37, rear: .43, clearance: .12, tire: [205, 65, 16], lamp: 0xe6f8ff,
+    side: .49, nose: .37, rear: .43, clearance: .12, lamp: 0xe6f8ff,
   },
   prius: {
     color: 0xc3a35d, hood: .45, tail: .52, roof: [-.44, -.18, -.015, .31],
-    side: .47, nose: .36, rear: .40, clearance: .12, tire: [195, 60, 17], lamp: 0xd9efff,
+    side: .47, nose: .36, rear: .40, clearance: .12, lamp: 0xd9efff,
   },
   mustang: {
     color: 0x6589c9, hood: .57, tail: .55, roof: [-.39, -.20, -.095, .115],
-    side: .49, nose: .43, rear: .42, clearance: .105, tire: [235, 55, 17], lamp: 0xe4f2ff,
+    side: .49, nose: .43, rear: .42, clearance: .105, lamp: 0xe4f2ff,
   },
 }
 
@@ -67,28 +68,22 @@ export function createCatalogModel(car) {
     [crownFront, .947, .981, side * .65],
   ], enamel, l, w, h))
 
-  const tireWidth = preset.tire[0] / 1000
-  const radius = (preset.tire[2] * INCH + 2 * tireWidth * preset.tire[1] / 100) / 2
-  const wheelbase = car.wheelbase * INCH
-  const tireShape = new T.CylinderGeometry(radius, radius, tireWidth, 40)
-  const wheelShape = new T.CylinderGeometry(radius * .74, radius * .74, .025, 32)
-  const hubShape = new T.CylinderGeometry(radius * .24, radius * .24, .03, 20)
+  const darkWheel = ['rav4new', 'crv27', 'civic'].includes(car.preview)
+  addFactoryWheels(shop, car, { rubber: tire, alloy, hub: trim, dark: darkWheel, spokes: ({ camry: 10, mustang: 5, prius: 5, civic: 10, crv27: 10, rav4new: 10 })[car.preview] })
   for (const sign of [-1, 1]) {
-    for (const axle of [-1, 1]) {
-      const axis = axle * wheelbase / 2
-      for (const [shape, material, face] of [
-        [tireShape, tire, (w - tireWidth) / 2],
-        [wheelShape, alloy, w / 2 - .013],
-        [hubShape, trim, w / 2 - .015],
-      ]) {
-        const wheel = new T.Mesh(shape, material)
-        wheel.rotation.x = Math.PI / 2
-        wheel.position.set(axis, radius, sign * face)
-        shop.add(wheel)
-      }
-    }
     block(shop, enamel, [.12, .070, .13], [l * roofFront * .81, h * .678, sign * (w / 2 - .065)])
-    block(shop, light, [.024, .035, w * .16], [l * .5 - .012, h * (hood - .105), sign * w * (nose - .09)])
+    const lampY = h * (hood - .105)
+    const lampZ = sign * w * (nose - .09)
+    block(shop, light, [.024, .033, w * .16], [l * .5 - .012, lampY, lampZ])
+    if (['prius', 'camry', 'rav4new'].includes(car.preview)) {
+      // The outer return makes the thin Toyota running lights read in profile.
+      block(shop, light, [.115, .018, .027], [l * .5 - .061, lampY + .023, lampZ + sign * w * .068])
+    }
+    if (car.preview === 'crv27') {
+      // Upright rear signature, continued by the inboard lamp on the tailgate.
+      block(shop, red, [.035, .20, .038], [-l * .413, h * .666, sign * w * .355])
+      block(shop, red, [.110, .031, .030], [-l * .424, h * .608, sign * w * .343])
+    }
     if (car.preview === 'mustang') {
       for (const offset of [-.071, 0, .071]) {
         block(shop, red, [.018, .072, .036], [-l / 2 + .010, h * (tail - .125), sign * w * (rear - .11) + offset])
@@ -98,8 +93,22 @@ export function createCatalogModel(car) {
     }
     block(shop, trim, [.08, .018, .017], [l * -.13, h * .551, sign * w * (side * .79)])
   }
-  const grilleWidth = car.preview === 'prius' ? .40 : .33
-  block(shop, trim, [.022, h * .095, w * grilleWidth], [l * .5 - .012, h * (clearance + .17), 0])
-  block(shop, alloy, [.014, .014, w * grilleWidth], [l * .5 - .007, h * (clearance + .19), 0])
+  const [inletWidth, inletHeight, inletY, bars] = {
+    rav4new: [.36, .135, .315, 3],
+    crv27: [.39, .145, .361, 0],
+    civic: [.32, .066, .348, 0],
+    camry: [.54, .138, .255, 5],
+    prius: [.48, .053, .23, 1],
+    mustang: [.46, .135, .346, 0],
+  }[car.preview]
+  block(shop, trim, [.022, h * inletHeight, w * inletWidth], [l * .5 - .012, h * inletY, 0])
+  for (let i = 1; i <= bars; i++) {
+    const y = h * (inletY + inletHeight * (i / (bars + 1) - .5))
+    block(shop, car.preview === 'camry' ? enamel : alloy, [.014, .013, w * inletWidth * .91], [l * .5 - .007, y, 0])
+  }
+  if (car.preview === 'prius') {
+    block(shop, trim, [.023, .052, w * .63], [-l * .5 + .016, h * .417, 0])
+    block(shop, red, [.017, .016, w * .64], [-l * .5 + .010, h * .419, 0])
+  }
   return shop
 }

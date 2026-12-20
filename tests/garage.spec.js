@@ -124,7 +124,7 @@ test('CR-V preview discloses approximate styling and closes without losing the c
   await page.goto('/#library')
   const open = page.getByRole('article', { name: '2025 Honda CR-V' }).getByRole('button', { name: 'View CR-V in 3D' })
   await page.getByRole('button', { name: 'Open 2025 Honda CR-V 3D preview' }).click()
-  await expect(page.getByText(/styling and axle offsets are approximate/)).toBeVisible()
+  await expect(page.getByText(/Body details are approximations/)).toBeVisible()
   const controls = page.getByRole('button', { name: 'Rotate left' })
   const fallback = page.getByText(/3D graphics aren’t available/)
   await expect(controls.or(fallback)).toBeVisible()
@@ -171,14 +171,23 @@ test('make, dependent model, and year filters can isolate the exact trim year', 
 test('every car has a clickable preview and only one WebGL viewer stays open', async ({ page }) => {
   await page.goto('/#library')
   await expect(page.getByRole('button', { name: /^Open .* 3D preview$/ })).toHaveCount(8)
-  const prius = page.getByRole('article', { name: '2024 Toyota Prius' })
-  await prius.getByRole('button', { name: 'Open 2024 Toyota Prius 3D preview' }).click()
-  await expect(prius.getByText(/styling and axle offsets are approximate/)).toBeVisible()
-  const mustang = page.getByRole('article', { name: '2025 Ford Mustang' })
-  await mustang.getByRole('button', { name: 'Open 2025 Ford Mustang 3D preview' }).click()
-  await expect(mustang.getByText(/styling and axle offsets are approximate/)).toBeVisible()
-  await expect(prius.getByText(/styling and axle offsets are approximate/)).toHaveCount(0)
-  await expect(page.getByRole('button', { name: 'Close 3D preview', exact: true })).toHaveCount(1)
+  const cards = [
+    ['2022 Toyota RAV4', /axle spacing is modeled at 105.9 in/],
+    ['2026 Toyota RAV4', /235\/60R18.*Track spacing is estimated/],
+    ['2025 Honda CR-V', /235\/60R18.*63.3 \/ 63.9 in/],
+    ['2027 Honda CR-V', /235\/60R18.*63.3 \/ 63.9 in/],
+    ['2025 Honda Civic', /235\/40R18.*60.5 \/ 61.6 in/],
+    ['2025 Toyota Camry', /205\/65R16.*63 \/ 63.7 in/],
+    ['2024 Toyota Prius', /195\/60R17.*Front overhang: 38.3 in/],
+    ['2025 Ford Mustang', /235\/55R17.*62 \/ 64.7 in/],
+  ]
+  for (const [name, expected] of cards) {
+    const card = page.getByRole('article', { name, exact: true })
+    await card.getByRole('button', { name: `Open ${name} 3D preview` }).click()
+    await expect(card.getByText(expected)).toBeVisible()
+    await expect(card.locator('canvas').or(card.getByText(/3D graphics aren’t available/))).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Close 3D preview', exact: true })).toHaveCount(1)
+  }
 })
 
 test('compare keeps model-year selections across filters and provides verified spec differences', async ({ page }) => {

@@ -1,7 +1,8 @@
 import * as T from 'three'
 import { shell, block } from './mesh-primitives.js'
 
-export const INCH = 0.0254
+import { addFactoryWheels, INCH } from './factory-wheels.js'
+export { INCH } from './factory-wheels.js'
 
 // Original visualization, not an OEM mesh. The bounding envelope and wheelbase
 // come from the US Sport Hybrid AWD spec sheet. Styling and axle offsets are approximate.
@@ -29,28 +30,8 @@ export function createCrvModel(spec) {
     [-.13, .955, 1, .385], [.058, .944, .982, .379],
     [.08, .932, .956, .367],
   ], paint, l, w, h))
-  const tireWidth = 235 / 1000
-  const radius = (18 * INCH + 2 * tireWidth * .6) / 2
-  const wheelbase = spec.wheelbase * INCH
-  const tire = new T.CylinderGeometry(radius, radius, tireWidth, 40)
-  const rim = new T.CylinderGeometry(radius * .70, radius * .70, .027, 32)
-  const hub = new T.CylinderGeometry(radius * .21, radius * .21, .032, 20)
+  addFactoryWheels(group, spec, { rubber: black, alloy, hub: black, dark: true, spokes: 10 })
   for (const side of [-1, 1]) {
-    for (const axle of [-1, 1]) {
-      const x = axle * wheelbase / 2
-      const tread = new T.Mesh(tire, black)
-      tread.position.set(x, radius, side * (w - tireWidth) / 2)
-      tread.rotation.x = Math.PI / 2
-      group.add(tread)
-      const outer = new T.Mesh(rim, alloy)
-      outer.rotation.x = Math.PI / 2
-      outer.position.set(x, radius, side * (w / 2 - .015))
-      group.add(outer)
-      const center = new T.Mesh(hub, black)
-      center.rotation.x = Math.PI / 2
-      center.position.set(x, radius, side * (w / 2 - .016))
-      group.add(center)
-    }
     block(group, black, [.12, .034, w * .039], [l * .046, h * .713, side * w * .458])
     block(group, paint, [.115, .076, w * .081], [l * .044, h * .741, side * w * .458])
     block(group, bright, [.018, .036, w * .178], [l * .5 - .01, h * .429, side * w * .258])
