@@ -131,3 +131,17 @@ test('side details reflect the two-door coupe and four-door body layouts', () =>
     }
   }
 })
+
+test('the Prius nose falls lower than the RAV4 and Mustang at their forward hoods', () => {
+  const hoodHeight = (id) => {
+    const car = cars.find(({ preview }) => preview === id)
+    const geometry = createCatalogModel(car).getObjectByName('coachwork').geometry
+    const points = geometry.getAttribute('position')
+    const l = car.length * INCH, h = car.height * INCH
+    return Math.max(...Array.from({ length: points.count }, (_, i) => i)
+      .filter((i) => points.getX(i) > l * .415 && points.getX(i) < l * .455)
+      .map((i) => points.getY(i) / h))
+  }
+  assert.ok(hoodHeight('prius') < hoodHeight('rav4new') - .09)
+  assert.ok(hoodHeight('prius') < hoodHeight('mustang') - .09)
+})

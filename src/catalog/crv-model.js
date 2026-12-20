@@ -3,6 +3,7 @@ import { shell, block, mountBetween } from './mesh-primitives.js'
 import { addGlazing } from './glazing.js'
 import { addFascia } from './fascia.js'
 import { addPanelDetails } from './panel-details.js'
+import { coachwork } from './coachwork-profiles.js'
 
 import { addFactoryWheels, INCH, wheelLayout } from './factory-wheels.js'
 export { INCH } from './factory-wheels.js'
@@ -18,11 +19,7 @@ export function createCrvModel(spec) {
   const alloy = new T.MeshStandardMaterial({ color: 0x6f7b84, metalness: .71, roughness: .28 })
   const bright = new T.MeshStandardMaterial({ color: 0xe3f5ff, emissive: 0x7297bc, emissiveIntensity: .42 })
   const red = new T.MeshStandardMaterial({ color: 0x951827, emissive: 0x6b0c18, emissiveIntensity: .35 })
-  const exterior = shell([
-    [-.5, .19, .47, .35], [-.47, .15, .59, .46], [-.35, .16, .61, .50],
-    [-.22, .15, .61, .495], [.13, .15, .62, .486], [.25, .16, .60, .50],
-    [.42, .18, .54, .46], [.48, .22, .47, .39], [.498, .25, .45, .33],
-  ], paint, l, w, h, { ...wheelLayout(spec), gap: .047 })
+  const exterior = shell(coachwork.crv, paint, l, w, h, { ...wheelLayout(spec), gap: .047 })
   exterior.name = 'coachwork'
   group.add(exterior)
   addGlazing(group, spec, [
