@@ -4,6 +4,7 @@ import { addFactoryWheels, INCH, wheelLayout } from './factory-wheels.js'
 import { shell, block, mountBetween } from './mesh-primitives.js'
 import { addGlazing } from './glazing.js'
 import { addFascia } from './fascia.js'
+import { addPanelDetails } from './panel-details.js'
 
 // Profiles are original shape studies. The shell is normalized to factory
 // dimensions; only the envelope and axle separation are dimensional claims.
@@ -80,8 +81,8 @@ export function createCatalogModel(car) {
     mountBetween(shop, trim, [mirrorX, mirrorY - .066, sign * w * .287],
       [mirrorX, mirrorY - .02, sign * (w / 2 - .100)])
     block(shop, enamel, [.12, .070, .13], [mirrorX, mirrorY, sign * (w / 2 - .065)])
-    block(shop, trim, [.08, .018, .017], [l * -.13, h * .551, sign * w * (side * .79)])
   }
   addFascia(shop, exterior, car, { length: l, width: w, height: h, enamel, light, red })
+  addPanelDetails(shop, exterior, car, { length: l, width: w, height: h, enamel })
   return shop
 }

@@ -112,3 +112,22 @@ test('three-dimensional grilles and lamps are present on each factory-spec previ
     }
   }
 })
+
+test('side details reflect the two-door coupe and four-door body layouts', () => {
+  for (const car of cars.filter(({ preview }) => preview !== 'pearl')) {
+    const model = createCatalogModel(car)
+    const details = model.getObjectByName('Body seams and handles')
+    assert.ok(details, car.id)
+    for (const side of [-1, 1]) {
+      const doors = car.type === 'Coupe' ? 1 : 2
+      assert.equal(details.children.filter((p) => p.name.startsWith(`Door handle ${side}:`)).length, doors, car.id)
+      assert.equal(details.children.filter((p) => p.name.startsWith(`Door cut ${side}:`)).length, doors + 1, car.id)
+      assert.ok(details.getObjectByName(`Hood shut line ${side}`), car.id)
+      assert.ok(details.getObjectByName(`Rocker line ${side}`), car.id)
+    }
+    if (car.preview === 'prius') {
+      const handleHeight = (which) => new Box3().setFromObject(details.getObjectByName(`Door handle 1:${which}`)).getCenter(new Vector3()).y
+      assert.ok(handleHeight(0) > handleHeight(1), 'rear handle sits higher near the quarter window')
+    }
+  }
+})

@@ -2,6 +2,7 @@ import * as T from 'three'
 import { shell, block, mountBetween } from './mesh-primitives.js'
 import { addGlazing } from './glazing.js'
 import { addFascia } from './fascia.js'
+import { addPanelDetails } from './panel-details.js'
 
 import { addFactoryWheels, INCH, wheelLayout } from './factory-wheels.js'
 export { INCH } from './factory-wheels.js'
@@ -40,10 +41,8 @@ export function createCrvModel(spec) {
       [l * .046, h * .714, side * w * .434])
     block(group, black, [.12, .034, w * .039], [l * .046, h * .713, side * w * .458])
     block(group, paint, [.115, .076, w * .081], [l * .044, h * .741, side * w * .458])
-    for (const x of [-.19, .055]) {
-      block(group, black, [.092, .016, .014], [l * x, h * .536, side * w * .396])
-    }
   }
   addFascia(group, exterior, spec, { length: l, width: w, height: h, enamel: paint, light: bright, red })
+  addPanelDetails(group, exterior, spec, { length: l, width: w, height: h, enamel: paint })
   return group
 }
