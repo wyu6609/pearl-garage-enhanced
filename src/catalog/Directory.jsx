@@ -1,7 +1,26 @@
-import React, { useState } from 'react'
+import React, { lazy, Suspense, useState } from 'react'
 import { ArrowUpRight, Search, ScanLine } from 'lucide-react'
 import { cars, carName, filterCars, GROUND, START, sideProfile } from './cars'
 import './catalog.css'
+
+const ProfileViewer = lazy(() => import('./ProfileViewer'))
+
+class PreviewBoundary extends React.Component {
+  constructor(props) {
+    super(props)
+    this.state = { failed: false }
+  }
+
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+
+  render() {
+    return this.state.failed
+      ? <p role="status">The 3D preview couldn’t load. The car profile and specs are still available.</p>
+      : this.props.children
+  }
+}
 
 // Original silhouettes, drawn in a normalized box and scaled to published exterior dimensions.
 const profiles = {
@@ -34,11 +53,14 @@ function Profile({ car }) {
 }
 
 function CarCard({ car }) {
+  const [previewOpen, setPreviewOpen] = useState(false)
   const name = carName(car)
+  const hasPreview = car.body === 'crv'
+  const previewId = car.id + '-preview'
   return (
     <article className="catalog-card" aria-label={name}>
       <div className="catalog-art">
-        <span className="catalog-chip">{car.demo ? 'Interactive 3D' : 'Illustrated profile'}</span>
+        <span className="catalog-chip">{car.demo ? 'Interactive 3D' : hasPreview ? 'Dimensioned 3D preview' : 'Illustrated profile'}</span>
         <Profile car={car} />
       </div>
       <div className="catalog-card-content">
@@ -53,10 +75,24 @@ function CarCard({ car }) {
         </dl>
         <div className="catalog-links">
           {car.demo && <a className="primary" href={car.demo}>Open Pearl simulation</a>}
+          {hasPreview && (
+            <button className="secondary" type="button" aria-expanded={previewOpen} aria-controls={previewOpen ? previewId : undefined} onClick={() => setPreviewOpen(!previewOpen)}>
+              {previewOpen ? 'Close 3D preview' : 'View CR-V in 3D'}
+            </button>
+          )}
           <a className="text-link" href={car.source} target="_blank" rel="noreferrer" aria-label={`Factory specs for ${name}`}>
             Factory specs <ArrowUpRight size={15} aria-hidden="true" />
           </a>
         </div>
+        {previewOpen && (
+          <div id={previewId}>
+            <PreviewBoundary>
+              <Suspense fallback={<p role="status">Loading the 3D preview…</p>}>
+                <ProfileViewer car={car} />
+              </Suspense>
+            </PreviewBoundary>
+          </div>
+        )}
       </div>
     </article>
   )

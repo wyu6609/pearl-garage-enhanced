@@ -115,3 +115,33 @@ test('Car Library filters sourced profiles and opens the existing Pearl simulati
   await page.getByRole('link', { name: 'Open Pearl simulation' }).click()
   await expect(page).toHaveURL(/#overview$/)
 })
+
+test('CR-V preview discloses approximate styling and closes without losing the catalog', async ({ page }) => {
+  const errors = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  await page.goto('/#library')
+  const open = page.getByRole('button', { name: 'View CR-V in 3D' })
+  await open.click()
+  await expect(page.getByText(/styling and axle offsets are approximate/)).toBeVisible()
+  const controls = page.getByRole('button', { name: 'Rotate left' })
+  const fallback = page.getByText(/3D graphics aren’t available/)
+  await expect(controls.or(fallback)).toBeVisible()
+  if (await controls.isVisible()) {
+    await controls.click()
+    await page.getByRole('button', { name: 'Reset view' }).click()
+  }
+  await page.getByRole('button', { name: 'Close 3D preview' }).click()
+  await expect(open).toHaveAttribute('aria-expanded', 'false')
+  await expect(page.getByRole('heading', { name: 'Car Library' })).toBeVisible()
+  expect(errors).toEqual([])
+})
+
+test('an unavailable 3D asset cannot take down the library', async ({ page }) => {
+  await page.route('**/assets/ProfileViewer-*.js', (route) => route.abort())
+  await page.goto('/#library')
+  await page.getByRole('button', { name: 'View CR-V in 3D' }).click()
+  await expect(page.getByText('The 3D preview couldn’t load.', { exact: false })).toBeVisible()
+  await expect(page.getByRole('article', { name: '2025 Honda CR-V' })).toContainText('106.3 in')
+  await page.getByRole('button', { name: 'Close 3D preview' }).click()
+  await expect(page.getByRole('heading', { name: 'Car Library' })).toBeVisible()
+})

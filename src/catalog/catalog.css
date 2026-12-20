@@ -31,3 +31,10 @@
   .catalog-toolbar { flex-direction: column; align-items: stretch; }
   .catalog-caption { flex-direction: column; gap: 4px; }
 }
+
+.catalog-3d { margin-top: 14px; }
+.catalog-3d-stage { position: relative; height: clamp(180px, 35vw, 260px); border-radius: 12px; overflow: hidden; background: #172130; }
+.catalog-3d-stage canvas { display: block; width: 100%; height: 100%; }
+.catalog-3d-controls { display: flex; flex-wrap: wrap; gap: 5px 8px; margin-top: 9px; }
+.catalog-3d-controls button { font-size: .72rem; padding-inline: 9px; }
+.catalog-3d p { color: var(--muted); line-height: 1.42; font-size: .78rem; }
