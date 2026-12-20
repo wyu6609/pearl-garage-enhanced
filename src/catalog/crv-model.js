@@ -32,7 +32,7 @@ export function createCrvModel(spec) {
     [-.13, .955, 1, .385], [.058, .944, .982, .379],
     [.08, .932, .956, .367],
   ], paint, l, w, h))
-  addFactoryWheels(group, spec, { rubber: black, alloy, hub: black, dark: true, spokes: 10 })
+  addFactoryWheels(group, spec, { rubber: black, alloy, hub: black })
   for (const side of [-1, 1]) {
     mountBetween(group, black, [l * .046, h * .675, side * w * .294],
       [l * .046, h * .714, side * w * .434])

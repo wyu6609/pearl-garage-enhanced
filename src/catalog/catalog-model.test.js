@@ -39,10 +39,11 @@ test('factory wheels use nominal tire dimensions, published track and available 
     assert.equal(tires.length, 4)
     assert.equal(rims.length, 4)
     for (const wheel of tires) {
-      near(wheel.geometry.parameters.height, mm / 1000)
-      near(wheel.geometry.parameters.radiusTop, inches * INCH / 2 + (mm / 1000) * aspect / 100)
+      const span = new Box3().setFromObject(wheel).getSize(new Vector3())
+      near(span.z, mm / 1000)
+      near(span.y / 2, inches * INCH / 2 + (mm / 1000) * aspect / 100)
     }
-    rims.forEach((rim) => near(rim.geometry.parameters.radiusTop, inches * INCH / 2))
+    rims.forEach((rim) => near(new Box3().setFromObject(rim).getSize(new Vector3()).y, inches * INCH))
     if (expectedTrack[car.preview]) {
       assert.deepEqual(car.track, expectedTrack[car.preview])
       for (const [i, sign] of [1, -1].entries()) {
@@ -67,7 +68,7 @@ test('the exterior cutouts follow both tire centers without covering the upper s
         Math.abs(exterior.getX(i) - tire.position.x) < 1e-5 && exterior.getZ(i) > car.width * INCH * .31)
       assert.ok(vertices.length > 1, car.id)
       const opening = Math.min(...vertices.map((i) => exterior.getY(i)))
-      assert.ok(opening > tire.position.y + tire.geometry.parameters.radiusTop, car.id + ' upper sidewall')
+      assert.ok(opening > new Box3().setFromObject(tire).max.y, car.id + ' upper sidewall')
     }
   }
 })
@@ -144,4 +145,20 @@ test('the Prius nose falls lower than the RAV4 and Mustang at their forward hood
   }
   assert.ok(hoodHeight('prius') < hoodHeight('rav4new') - .09)
   assert.ok(hoodHeight('prius') < hoodHeight('mustang') - .09)
+})
+
+
+test('wheel covers and open spokes remain distinct three-dimensional assemblies', () => {
+  for (const car of cars.filter(({ preview }) => preview !== 'pearl')) {
+    const group = createCatalogModel(car)
+    const covered = car.preview === 'prius'
+    const faces = group.children.filter(({ name }) => name === (covered ? 'wheel-cover blades' : 'spoke face'))
+    assert.equal(faces.length, 4, car.id)
+    const backing = group.children.filter(({ name }) => name === (covered ? 'wheel-cover backing' : 'brake rotor'))
+    assert.equal(backing.length, 4, car.id)
+    for (let i = 0; i < faces.length; i++) {
+      assert.ok(Math.abs(faces[i].position.z) > Math.abs(backing[i].position.z), car.id)
+      assert.ok(faces[i].geometry.getAttribute('position').count >= 30)
+    }
+  }
 })

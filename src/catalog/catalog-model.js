@@ -70,8 +70,7 @@ export function createCatalogModel(car) {
     [crownFront, .947, .981, side * .65],
   ], enamel, l, w, h))
 
-  const darkWheel = ['rav4new', 'crv27', 'civic'].includes(car.preview)
-  addFactoryWheels(shop, car, { rubber: tire, alloy, hub: trim, dark: darkWheel, spokes: ({ camry: 10, mustang: 5, prius: 5, civic: 10, crv27: 10, rav4new: 10 })[car.preview] })
+  addFactoryWheels(shop, car, { rubber: tire, alloy, hub: trim })
   for (const sign of [-1, 1]) {
     const mirrorX = l * roofFront * .81
     const mirrorY = h * (car.preview === 'prius' ? .602 : .678)
